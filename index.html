@@ -59,10 +59,21 @@ h3{font-size:16px;margin:18px 0 10px}
 .lk.on{background:var(--gr2);color:#04210a}
 #dImg{border-radius:10px;border:1px solid var(--ln)}
 .meta{color:var(--mu);font-size:13px}
-.fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--gr);color:#fff;border:0;font-size:28px;box-shadow:0 0 0 3px hsl(var(--h) 90% 55%);animation:rgb 4s linear infinite}
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;background:#0f1810;border-top:2px solid hsl(var(--h) 90% 45%);animation:rgb 5s linear infinite;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bn button{flex:1;background:none;border:0;color:var(--mu);padding:8px 0 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;border-radius:0}
+.bn button span{font-size:11px}.bn button.on{color:var(--gr2)}
+body{padding-bottom:80px}
+.chips{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap;align-items:center}.chips .ghost{padding:5px 12px;font-size:13px}.chips .ghost.on{background:var(--gr);border-color:var(--gr)}
+.chips select{width:auto;margin-left:auto;padding:6px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--gr);color:#fff;padding:8px 16px;border-radius:20px;font-weight:700;z-index:5}
 label{display:block;font-weight:700;margin:12px 0 4px}
 progress{width:100%;accent-color:var(--gr2)}
 .empty{color:var(--mu);grid-column:1/-1}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--gr);vertical-align:middle}
+.big{width:96px;height:96px;display:block;margin:10px auto;cursor:pointer;border:3px solid var(--gr2)}
+.me{display:flex;align-items:center;gap:6px;max-width:150px;overflow:hidden;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}.tabs .on{background:var(--gr);border-color:var(--gr)}
+.err{color:#ff8a80}.stats{text-align:center;color:var(--mu)}
 #back[hidden]{display:block;visibility:hidden}
 :focus-visible{outline:2px solid var(--gr2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -72,6 +83,8 @@ progress{width:100%;accent-color:var(--gr2)}
 <main>
 <section id="vH">
 <input id="q" placeholder="Busca un mod aquí">
+<div class="chips"><button class="ghost on" data-e="all">Todos</button><button class="ghost" data-e="java">Java</button><button class="ghost" data-e="bedrock">Bedrock</button>
+<select id="sort" aria-label="Ordenar"><option value="new">Recientes</option><option value="top">Populares</option></select></div>
 <h3>Mods en tendencia</h3><div class="row" id="trend"></div>
 <h3>Mods disponibles</h3><div class="grid" id="all"></div>
 </section>
@@ -79,7 +92,7 @@ progress{width:100%;accent-color:var(--gr2)}
 <h3>Descripción del mod</h3><img id="dImg" alt="">
 <h3 id="dName"></h3><div class="meta" id="dMeta"></div><p id="dDesc"></p>
 <a id="dDl" target="_blank" rel="noopener"><button class="btn">Descargar</button></a>
-<p id="dActs" style="display:flex;gap:8px"></p>
+<p id="dActs" style="display:flex;gap:8px;flex-wrap:wrap"></p>
 <h3>Mods relacionados</h3><div class="row" id="rel"></div>
 </section>
 <section id="vP" hidden><form id="f">
@@ -94,8 +107,27 @@ progress{width:100%;accent-color:var(--gr2)}
 <p class="meta">Publica solo contenido tuyo o con permiso del autor.</p>
 <button class="btn" type="submit" id="sb">Publicar mod</button> <p class="meta" id="st"></p>
 </form></section>
+<section id="vA" hidden>
+<div class="tabs"><button class="ghost on" id="tIn">Iniciar sesión</button><button class="ghost" id="tUp">Registrarse</button></div>
+<form id="fa"><div id="nmW" hidden><label for="an">Nombre de usuario</label><input id="an" maxlength="30"></div>
+<label for="ae">Correo</label><input id="ae" type="email" required autocomplete="email">
+<label for="ap">Contraseña</label><input id="ap" type="password" required minlength="6" autocomplete="current-password">
+<p><button class="btn" id="ab">Iniciar sesión</button></p></form>
+<p><button class="ghost" style="width:100%" id="gg">Continuar con Google</button></p>
+<p class="meta"><a href="#" id="fg" style="color:var(--gr2)">¿Olvidaste tu contraseña?</a></p><p class="err" id="am"></p>
+</section>
+<section id="vX" hidden><img class="av big" id="xAv" alt="" style="cursor:default"><h3 id="xN" style="text-align:center"></h3><p class="stats" id="xB"></p><p class="stats" id="xS"></p><div class="grid" id="xMods"></div></section>
+<section id="vU" hidden>
+<img class="av big" id="uAv" alt="Foto de perfil (toca para cambiar)"><input id="uImg" type="file" accept="image/*" hidden>
+<p class="stats" id="uSt"></p>
+<label for="uN">Nombre</label><input id="uN" maxlength="30">
+<label for="uB">Biografía</label><textarea id="uB" rows="3" maxlength="200" placeholder="Cuéntale a la gente sobre tus mods"></textarea>
+<p><button class="btn" id="uSave">Guardar perfil</button></p><p class="meta" id="uMsg"></p>
+<h3>Mis mods</h3><div class="grid" id="uMods"></div>
+<p><button class="ghost" style="width:100%" id="out">Cerrar sesión</button></p>
+</section>
 </main>
-<button class="fab" id="fab" aria-label="Publicar mod">+</button>
+<nav class="bn"><button data-go="H" class="on">🏠<span>Inicio</span></button><button data-go="P">➕<span>Publicar</span></button><button data-go="U">👤<span>Perfil</span></button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -110,33 +142,66 @@ const $=s=>document.querySelector(s);let mods=[],me=null,cur=null,loaded=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Splash
 let p=0;const sp=setInterval(()=>{p=Math.min(loaded?100:95,p+3);$('#splash').style.setProperty('--p',p);$('#pc').textContent=p+'%';if(p>=100){clearInterval(sp);$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),500)}},40);
-function show(v,t){['H','D','P'].forEach(k=>$('#v'+k).hidden=k!==v);$('#back').hidden=v==='H';$('#fab').hidden=v!=='H';$('#ttl').textContent=t||'Mods';scrollTo(0,0)}
+function show(v,t){['H','D','P','A','U','X'].forEach(k=>$('#v'+k).hidden=k!==v);$('#back').hidden=v==='H';document.querySelectorAll('.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v!=='D'&&location.hash)history.replaceState(null,'',location.pathname);$('#ttl').textContent=t||'Mods';scrollTo(0,0)}
 $('#back').onclick=()=>{cur=null;show('H')};
-$('#fab').onclick=()=>me?show('P','Publicar'):login();
-const login=()=>{const g=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(g).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(g);else if(e.code!=='auth/popup-closed-by-user')alert('No se pudo iniciar sesión: '+e.message)})};
-auth.onAuthStateChanged(u=>{me=u;const A=$('#auth');A.textContent='';const b=el('button','ghost',u?'Salir':'Entrar con Google');b.onclick=u?()=>auth.signOut():login;A.append(b);render()});
-db.collection('mods').orderBy('created','desc').onSnapshot(s=>{mods=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render()},e=>{loaded=true;$('#all').textContent='Error al cargar: '+e.message});
+let ed='all',booted=false;
+document.querySelectorAll('.bn button').forEach(b=>b.onclick=()=>{const g=b.dataset.go;cur=null;if(g==='H')show('H');else if(!me)login();else g==='P'?show('P','Publicar'):openProfile()});
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ed=b.dataset.e;document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#sort').onchange=()=>render();
+function toast(t){const d=el('div','toast',t);document.body.append(d);setTimeout(()=>d.remove(),2200)}
+function author(uid){cur=null;const p=profiles[uid]||{},ms=mods.filter(m=>m.author===uid);$('#xAv').src=p.avatar||'';$('#xN').textContent=p.name||'Alguien';$('#xB').textContent=p.bio||'';
+$('#xS').textContent=ms.length+' mods, '+ms.reduce((a,m)=>a+(m.likes||[]).length,0)+' me gusta';const G=$('#xMods');G.textContent='';ms.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);G.append(c)});show('X','Perfil')}
+let profiles={},reg=false,newAv=null;
+const login=()=>show('A','Cuenta');
+const nm=m=>(profiles[m.author]&&profiles[m.author].name)||m.authorName||'Alguien';
+const errEs=e=>({'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.','auth/user-not-found':'No existe una cuenta con ese correo.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Inicia sesión.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/popup-blocked':'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes.'})[e.code]||e.message;
+function mode(r){reg=r;$('#tIn').classList.toggle('on',!r);$('#tUp').classList.toggle('on',r);$('#nmW').hidden=!r;$('#ab').textContent=r?'Crear cuenta':'Iniciar sesión';$('#am').textContent=''}
+$('#tIn').onclick=()=>mode(false);$('#tUp').onclick=()=>mode(true);
+$('#fa').onsubmit=async e=>{e.preventDefault();const em=$('#ae').value.trim(),pw=$('#ap').value;$('#am').textContent='';
+try{if(reg){const c=await auth.createUserWithEmailAndPassword(em,pw),n=$('#an').value.trim()||em.split('@')[0];await c.user.updateProfile({displayName:n});await db.collection('users').doc(c.user.uid).set({name:n,bio:'',avatar:''})}
+else await auth.signInWithEmailAndPassword(em,pw);$('#fa').reset();show('H')}catch(err){$('#am').textContent=errEs(err)}};
+$('#gg').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>show('H')).catch(e=>{if(e.code!=='auth/popup-closed-by-user')$('#am').textContent=errEs(e)});
+$('#fg').onclick=e=>{e.preventDefault();const em=$('#ae').value.trim();if(!em){$('#am').textContent='Escribe tu correo arriba y vuelve a tocar aquí.';return}
+auth.sendPasswordResetEmail(em).then(()=>$('#am').textContent='Te enviamos un correo para cambiar tu contraseña.').catch(x=>$('#am').textContent=errEs(x))};
+function openProfile(){const p=profiles[me.uid]||{};newAv=null;$('#uAv').src=p.avatar||me.photoURL||'';$('#uN').value=p.name||me.displayName||'';$('#uB').value=p.bio||'';$('#uMsg').textContent='';show('U','Mi perfil');render()}
+$('#uAv').onclick=()=>$('#uImg').click();
+$('#uImg').onchange=async()=>{const f=$('#uImg').files[0];if(f){newAv=await shrink(f,200);$('#uAv').src=newAv}};
+$('#uSave').onclick=async()=>{const n=$('#uN').value.trim();if(!n){$('#uMsg').textContent='Escribe un nombre.';return}
+const d={name:n,bio:$('#uB').value.trim()};if(newAv)d.avatar=newAv;
+try{await db.collection('users').doc(me.uid).set(d,{merge:true});await me.updateProfile({displayName:n});$('#uMsg').textContent='Perfil guardado.'}catch(e){$('#uMsg').textContent='No se pudo guardar: '+e.message}};
+$('#out').onclick=()=>{auth.signOut();show('H')};
+db.collection('users').onSnapshot(s=>{profiles={};s.docs.forEach(d=>profiles[d.id]=d.data());hdr();render()},()=>{});
+function hdr(){const A=$('#auth');A.textContent='';
+if(me){const b=el('button','ghost me'),p=profiles[me.uid]||{},im=el('img','av');im.src=p.avatar||me.photoURL||'';im.alt='';b.append(im,el('span',null,p.name||me.displayName||'Perfil'));b.onclick=openProfile;A.append(b)}
+else{const b=el('button','btn','Entrar');b.style.width='auto';b.style.padding='8px 14px';b.onclick=login;A.append(b)}}
+auth.onAuthStateChanged(async u=>{me=u;hdr();render();
+if(u){try{const r=db.collection('users').doc(u.uid),d=await r.get();if(!d.exists)await r.set({name:u.displayName||(u.email||'Jugador').split('@')[0],bio:'',avatar:u.photoURL||''})}catch(e){}}});
+db.collection('mods').orderBy('created','desc').onSnapshot(s=>{mods=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render();if(!booted){booted=true;const h=location.hash.slice(1);if(h&&mods.some(m=>m.id===h))open(h)}},e=>{loaded=true;$('#all').textContent='Error al cargar: '+e.message});
 $('#q').oninput=render;
 const likeBtn=m=>{const l=m.likes||[],on=me&&l.includes(me.uid),b=el('button','lk'+(on?' on':''),'♥ '+l.length);
 b.onclick=e=>{e.stopPropagation();if(!me)return login();db.collection('mods').doc(m.id).update({likes:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)})};return b};
 const img=m=>{const i=el('img');i.src=m.imageUrl||'';i.alt='';i.loading='lazy';return i};
 function mini(m){const c=el('div','mini');c.append(img(m),el('p',null,m.name));c.onclick=()=>open(m.id);return c}
 function render(){const q=$('#q').value.toLowerCase();
-const r=mods.filter(m=>(m.name+' '+m.desc+' '+m.authorName).toLowerCase().includes(q));
+const r=mods.filter(m=>(ed==='all'||m.edition===ed)&&(m.name+' '+m.desc+' '+nm(m)).toLowerCase().includes(q));if($('#sort').value==='top')r.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);
 const T=$('#trend');T.textContent='';[...r].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length).slice(0,8).forEach(m=>T.append(mini(m)));
-const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?'Ningún mod coincide.':'Aún no hay mods. Toca + para publicar el primero.'));
+const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?'Ningún mod coincide.':'Aún no hay mods. Toca Publicar para subir el primero.'));
 r.forEach(m=>{const c=el('div','cell');c.append(img(m));if(Date.now()-m.created<3*864e5)c.append(el('span','new','Nuevo'));c.append(likeBtn(m),el('b',null,m.name),el('small',null,m.desc));c.onclick=()=>open(m.id);A.append(c)});
+const U=$('#uMods');if(U&&me){U.textContent='';const mine=mods.filter(m=>m.author===me.uid),lk=mine.reduce((a,m)=>a+(m.likes||[]).length,0);
+$('#uSt').textContent=mine.length+' mods publicados, '+lk+' me gusta';if(!mine.length)U.append(el('p','empty','Aún no publicas mods.'));
+mine.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);U.append(c)})}
 if(cur)open(cur,true)}
 function fmt(b){return b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(0)+' MB'}
 function open(id,quiet){const m=mods.find(x=>x.id===id);if(!m){cur=null;return show('H')}cur=id;
 $('#dImg').src=m.imageUrl||'';$('#dName').textContent=m.name;$('#dDesc').textContent=m.desc;
-$('#dMeta').textContent=(m.edition==='java'?'Java':'Bedrock')+', '+m.loader+', MC '+m.version+', por '+(m.authorName||'Alguien');
-$('#dDl').href=/^https:\/\//.test(m.fileUrl)?m.fileUrl:'#';const A=$('#dActs');A.textContent='';const lb=likeBtn(m);lb.className='ghost';A.append(lb);
+$('#dMeta').textContent=(m.edition==='java'?'Java':'Bedrock')+', '+m.loader+', MC '+m.version+', por '+nm(m);
+$('#dDl').href=/^https:\/\//.test(m.fileUrl)?m.fileUrl:'#';const A=$('#dActs');A.textContent='';const lb=likeBtn(m);lb.className='ghost';A.append(lb);const au=el('button','ghost','👤 '+nm(m));au.onclick=()=>author(m.author);A.append(au);
+const sh=el('button','ghost','Compartir');sh.onclick=async()=>{const u=location.origin+location.pathname+'#'+m.id;try{if(navigator.share)await navigator.share({title:m.name,url:u});else{await navigator.clipboard.writeText(u);toast('Enlace copiado')}}catch(e){}};A.append(sh);
 if(me&&m.author===me.uid){const x=el('button','ghost','Eliminar mod');x.onclick=async()=>{if(!confirm('¿Eliminar este mod?'))return;
 await db.collection('mods').doc(m.id).delete();cur=null;show('H')};A.append(x)}
 const R=$('#rel');R.textContent='';mods.filter(x=>x.id!==id&&x.edition===m.edition).slice(0,8).forEach(x=>R.append(mini(x)));
-if(!quiet)show('D','Mods')}
-function shrink(f){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>ko(new Error('La imagen no es válida'));im.src=URL.createObjectURL(f)})}
+if(!quiet){show('D','Mods');history.replaceState(null,'','#'+id)}}
+function shrink(f,mx=400){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>ko(new Error('La imagen no es válida'));im.src=URL.createObjectURL(f)})}
 $('#f').onsubmit=async e=>{e.preventDefault();if(!me)return login();
 const I=$('#img').files[0],S=$('#st'),u=$('#u').value.trim();
 if(!/^https:\/\//.test(u)){S.textContent='El enlace debe empezar por https://';return}
