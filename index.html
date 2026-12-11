@@ -2,41 +2,17 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infinity Mods</title>
+<meta name="description" content="Infinity Mods: descubre, comparte y descarga mods de Minecraft Java y Bedrock hechos por la comunidad.">
+<meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E♾️%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <!--
   CONFIGURACIÓN:
   1. console.firebase.google.com → proyecto → app web → pega firebaseConfig abajo.
   2. Authentication → activa Google; añade tu dominio en "Dominios autorizados".
-  3. Storage requiere el plan Blaze (tiene cuota gratis de 5 GB). Reglas de Storage:
-     rules_version = '2';
-     service firebase.storage { match /b/{bucket}/o {
-       match /mods/{uid}/{file} {
-         allow read: if true;
-         allow write: if request.auth != null && request.auth.uid == uid
-           && request.resource.size < 2 * 1024 * 1024 * 1024;   // máx 2 GB
-         allow delete: if request.auth != null && request.auth.uid == uid;
-     }}}
-  4. Firestore → Reglas:
-     rules_version = '2';
-     service cloud.firestore { match /databases/{db}/documents { match /mods/{id} {
-       allow read: if true;
-       allow create: if request.auth != null && request.resource.data.author == request.auth.uid;
-       allow update: if request.auth != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']);
-       allow delete: if request.auth != null && request.auth.uid == resource.data.author;
-     }}}
-  4b. MODERADORES (añade esto a tus reglas de Firestore, dentro de "match /databases/{db}/documents"):
-     function esMod(){ return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
-     // en match /mods/{id} cambia el delete por:
-     //   allow delete: if request.auth != null && (request.auth.uid == resource.data.author || esMod());
-     match /codes/{c} { allow read, write: if false; }
-     match /admins/{uid} {
-       allow get: if request.auth != null && request.auth.uid == uid;
-       allow create: if request.auth != null && request.auth.uid == uid
-         && exists(/databases/$(db)/documents/codes/$(request.resource.data.code));
-     }
-     Luego en la consola de Firestore crea la colección "codes" y un documento cuyo ID sea tu código secreto
-     (por ejemplo MiCodigoSecreto2026) con cualquier campo, por ejemplo activo = true.
-  4c. Comentarios, reportes y descargas necesitan reglas extra (ver el chat donde se entregó este archivo).
+  3. Firestore → Reglas: pega el contenido del archivo firestore.rules y pulsa Publicar.
+     (Storage ya no se usa: las imágenes van en Firestore y los mods son enlaces externos.)
+  4. Moderadores: en Firestore crea la colección "codes" con un documento cuyo ID sea tu código secreto.
   5. Sube este archivo a Firebase Hosting, Netlify o GitHub Pages.
 -->
 <style>
@@ -97,33 +73,68 @@ progress{width:100%;accent-color:var(--gr2)}
 #back[hidden]{display:block;visibility:hidden}
 :focus-visible{outline:2px solid var(--gr2);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.hero{background:linear-gradient(135deg,#1d4a24,var(--sf));border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px}
+.hs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.hs b{display:block;font-size:20px;color:var(--gr2)}.hs span{font-size:11px;color:var(--mu)}
+.hero .ghost{width:100%;margin-top:10px}
+.sk{display:block;aspect-ratio:3/4;border-radius:10px;background:linear-gradient(90deg,var(--sf) 25%,#1c2c1f 50%,var(--sf) 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+.ph{aspect-ratio:1;display:grid;place-items:center;font-size:30px;font-weight:700;background:var(--gr)}
+#up{position:fixed;right:14px;bottom:90px;z-index:4;border-radius:50%;width:42px;height:42px;background:var(--gr);color:#fff;border:0;font-size:18px}
+.cf{position:fixed;top:-20px;z-index:9;pointer-events:none;animation:fall 1.6s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+.nodata img{display:none}.bars div{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}.bars i{display:block;height:10px;background:var(--gr2);border-radius:5px}.bars span{flex:0 0 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kt{display:flex;gap:6px;margin-bottom:10px}.kt button{flex:1;padding:10px;font-size:15px}.kt .on{background:var(--gr);border-color:var(--gr);color:#fff}
+.ft a{color:var(--gr2)}.ft{text-align:center;color:var(--mu);font-size:11px;padding:18px 14px}
+.tools{display:flex;gap:6px;margin:0 0 10px}.tools button{flex:1;padding:6px 2px;font-size:12px}
+.tools .on{background:var(--gr);border-color:var(--gr);color:#fff}
+.grid.one{grid-template-columns:1fr}.grid.one .cell img{aspect-ratio:16/9}
+body.lt{color-scheme:light;--bg:#f2f7f2;--sf:#fff;--ln:#cfe0d0;--tx:#12301a;--mu:#587a5e}.lt .bn{background:#fff}.lt .hero{background:linear-gradient(135deg,#d6ecd8,#fff)}.lt .sk{background:linear-gradient(90deg,#e4eee5 25%,#f6fbf6 50%,#e4eee5 75%);background-size:200% 100%}
 </style></head><body>
 <div id="splash" style="--p:0"><h1>Infinity Mods</h1><div class="ring"><span id="pc">0%</span></div><div class="meta">Cargando…</div></div>
 <header><button class="ib" id="back" aria-label="Volver" hidden>←</button><h2 id="ttl">Mods</h2><div id="auth"></div></header>
 <main>
 <section id="vH">
+<div id="ann" class="dbox" hidden></div>
+<div class="hero"><p class="meta" id="hi" style="margin:0 0 8px"></p><div class="hs" id="hs"></div><button class="ghost" id="dayB" hidden></button><p class="meta" id="tipP" style="margin:8px 0 0"></p></div>
+<div class="tools"><button class="ghost" id="vw"></button><button class="ghost" id="th"></button><button class="ghost" id="ac">🎨 Color</button><button class="ghost" id="rnd">🎲 Al azar</button><button class="ghost" id="r4" aria-label="Solo 4 estrellas o más">⭐ 4+</button><button class="ghost" id="clr" aria-label="Limpiar filtros">🧹</button></div>
+<div class="kt" id="kt"><button class="ghost on" data-k="mod">🎮 Mods</button><button class="ghost" data-k="app">📱 Apps</button></div>
 <input id="q" placeholder="Busca un mod aquí">
+<div class="chips" id="rs"></div>
 <div class="chips"><button class="ghost on" data-e="all">Todos</button><button class="ghost" data-e="java">Java</button><button class="ghost" data-e="bedrock">Bedrock</button><button class="ghost" data-e="fol">Siguiendo</button>
-<select id="lf" aria-label="Loader"><option value="">Todos los loaders</option><option>Fabric</option><option>Forge</option><option>NeoForge</option><option>Add-on (Bedrock)</option></select><select id="sort" aria-label="Ordenar"><option value="new">Recientes</option><option value="top">Populares</option><option value="dl">Más descargados</option></select></div>
-<h3>Mods en tendencia</h3><div class="row" id="trend"></div>
-<h3>Mods disponibles</h3><div class="grid" id="all"></div>
+<select id="lf" aria-label="Loader"><option value="">Todos los loaders</option><option>Fabric</option><option>Forge</option><option>NeoForge</option><option>Add-on (Bedrock)</option></select><select id="cf" aria-label="Categoría"><option value="">Todas las categorías</option></select><select id="vf" aria-label="Versión"><option value="">Todas las versiones</option></select><select id="sort" aria-label="Ordenar"><option value="new">Recientes</option><option value="top">Populares</option><option value="dl">Más descargados</option><option value="views">Más vistos</option><option value="star">Mejor calificados</option><option value="az">A–Z</option><option value="old">Más antiguos</option></select></div>
+<div class="row" id="catR"></div>
+<div id="flW" hidden><h3>👥 Nuevo de tus seguidos</h3><div class="row" id="fl"></div></div>
+<div id="pnW" hidden><h3>📌 Destacados</h3><div class="row" id="pn"></div></div>
+<div id="svW" hidden><h3>🔖 Guardados</h3><div class="row" id="sv"></div></div>
+<div id="recW" hidden><h3>🕒 Vistos recientemente</h3><div class="row" id="rec"></div></div>
+<div id="wkW" hidden><h3>🆕 Novedades de la semana</h3><div class="row" id="wkR"></div></div>
+<div id="dlW" hidden><h3>⬇️ Tus descargas</h3><div class="row" id="dlR"></div></div>
+<h3 id="hTr">Mods en tendencia</h3><div class="row" id="trend"></div>
+<div id="hotW" hidden><h3>🔥 Más descargados</h3><div class="row" id="hot"></div></div>
+<div id="trW" hidden><h3>⭐ Mejor calificados</h3><div class="row" id="trR"></div></div>
+<h3>🏆 Mejores creadores</h3><div class="row" id="top"></div>
+<h3><span id="hAll">Mods disponibles</span> <span class="meta" id="cnt"></span></h3><div class="grid" id="all"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>
 </section>
 <section id="vD" hidden>
 <h3>Descripción del mod</h3><img id="dImg" alt="">
-<h3 id="dName"></h3><div class="meta" id="dMeta"></div><p id="dDesc"></p>
+<h3 id="dName"></h3><div class="meta" id="dMeta"></div><div id="stR" style="display:flex;align-items:center;gap:2px;margin:4px 0"></div><p class="meta" id="dWarn" hidden></p><p id="dDesc"></p><div class="chips" id="dTags"></div><div class="dbox" id="dLog" hidden></div>
 <a id="dDl" target="_blank" rel="noopener"><button class="btn">Descargar</button></a>
 <p id="dActs" style="display:flex;gap:8px;flex-wrap:wrap"></p>
-<h3>Comentarios 💬</h3><div id="cm"></div><form id="cf" style="display:flex;gap:6px;margin-top:8px"><input id="ct" maxlength="300" placeholder="Escribe un comentario" required><button class="btn" style="width:auto;padding:0 16px">Enviar</button></form>
+<h3>Comentarios 💬 <span class="meta" id="cmN"></span></h3><div id="cm"></div><form id="cmF" style="display:flex;gap:6px;margin-top:8px"><input id="ct" maxlength="300" placeholder="Escribe un comentario" required><button class="btn" style="width:auto;padding:0 16px">Enviar</button></form>
 <h3>Mods relacionados</h3><div class="row" id="rel"></div>
+<div id="sameW" hidden><h3>Más de este creador</h3><div class="row" id="same"></div></div>
 </section>
 <section id="vP" hidden><form id="f">
+<label for="kind">Tipo de publicación</label><select id="kind"><option value="mod">🎮 Mod de Minecraft</option><option value="app">📱 App</option></select>
 <label for="n">Nombre</label><input id="n" required maxlength="60">
-<label for="ed">Edición</label><select id="ed"><option value="java">Java</option><option value="bedrock">Bedrock</option></select>
+<label for="ed">Edición</label><select id="ed"><option value="java">Java</option><option value="bedrock">Bedrock</option><option value="app">App</option></select>
 <label for="v">Versión de Minecraft</label><input id="v" placeholder="1.21.4" required maxlength="12">
 <label for="lo">Loader</label><select id="lo"><option>Fabric</option><option>Forge</option><option>NeoForge</option><option>Add-on (Bedrock)</option></select>
-<label for="d">Descripción</label><textarea id="d" rows="3" required maxlength="800"></textarea>
-<label for="img">Imagen de portada</label><input id="img" type="file" accept="image/*" required>
-<label for="u">Enlace de descarga</label><input id="u" type="url" placeholder="https://www.mediafire.com/…" required>
+<label for="cat">Categoría</label><select id="cat"></select>
+<label for="d">Descripción</label><textarea id="d" rows="3" required maxlength="800"></textarea><p class="meta" id="dc">0/800</p><button type="button" class="ghost" id="tpl">📝 Usar plantilla</button>
+<label for="tg">Etiquetas (opcional, separadas por coma)</label><input id="tg" maxlength="80" placeholder="optimización, shaders, survival">
+<label for="yt">Video de YouTube (opcional)</label><input id="yt" type="url" maxlength="120" placeholder="https://www.youtube.com/watch?v=…">
+<label for="lg">Novedades de esta versión (opcional)</label><textarea id="lg" rows="2" maxlength="300" placeholder="Qué cambió en esta versión"></textarea>
+<label for="img">Imagen de portada</label><input id="img" type="file" accept="image/*" required><img id="pv" alt="" hidden style="max-width:100%;border-radius:10px;margin-top:8px">
+<label for="u">Enlace de descarga</label><input id="u" type="url" placeholder="https://www.mediafire.com/…" required><p class="meta" id="uh"></p>
 <p class="meta">Sube tu mod a MediaFire, Google Drive o MEGA y pega aquí el enlace para compartir.</p>
 <p class="meta">Publica solo contenido tuyo o con permiso del autor.</p>
 <button class="btn" type="submit" id="sb">Publicar mod</button> <p class="meta" id="st"></p>
@@ -149,11 +160,13 @@ progress{width:100%;accent-color:var(--gr2)}
 <p><button class="btn" id="uSave">Guardar perfil</button></p><p class="meta" id="uMsg"></p>
 <h3>Mis mods</h3><div class="grid" id="uMods"></div>
 <h3>Mis favoritos ♥</h3><div class="grid" id="uFav"></div>
-<div id="pmBox"><h3>Premium 👑</h3><p class="meta" id="pmT"></p><button class="btn" id="pmB">¿Cómo conseguir Premium?</button><div id="pcW"><input id="pcI" placeholder="¿Tienes un código Premium?" autocomplete="off" maxlength="60"><button class="ghost" id="pcB" style="width:100%;margin-top:6px">Activar código</button></div></div>
-<div id="mdBox"><h3>Moderador 🛡️</h3><p class="meta" id="mdOk" hidden>Eres moderador: puedes eliminar cualquier mod.</p><div id="mdIn"><p class="meta">Si tienes un código de moderador, escríbelo aquí.</p><input id="mdC" maxlength="60" autocomplete="off" placeholder="Código de moderador"><p><button class="ghost" style="width:100%" id="mdB">Activar</button></p></div><p class="meta" id="mdM"></p><div id="rpBox" hidden><h3>Reportes 🚩</h3><div id="rpL"></div></div><div id="mpBox" hidden><h3>Usuarios 👥</h3><input id="mpQ" placeholder="Buscar usuario"><div id="mpL"></div></div></div>
+<div id="exBox"><h3>Mis datos 📦</h3><div class="bars" id="uBars"></div><button class="ghost" id="exB" style="width:100%">Exportar mis mods (JSON)</button></div>
+<div id="mdBox"><h3>Moderador 🛡️</h3><p class="meta" id="mdOk" hidden>Eres moderador: puedes eliminar cualquier mod.</p><div id="mdIn"><p class="meta">Si tienes un código de moderador, escríbelo aquí.</p><input id="mdC" maxlength="60" autocomplete="off" placeholder="Código de moderador"><p><button class="ghost" style="width:100%" id="mdB">Activar</button></p></div><p class="meta" id="mdM"></p><div id="rpBox" hidden><h3>Reportes 🚩</h3><div id="rpL"></div></div><div id="mpBox" hidden><h3>Usuarios 👥</h3><p class="meta" id="mpS"></p><input id="anI" maxlength="200" placeholder="Escribe un anuncio para todos"><p style="display:flex;gap:6px"><button class="ghost" id="anB">📣 Publicar anuncio</button><button class="ghost" id="anX">Quitar</button></p><input id="mpQ" placeholder="Buscar usuario"><div id="mpL"></div></div></div>
 <p><button class="ghost" style="width:100%" id="out">Cerrar sesión</button></p>
 </section>
 </main>
+<button id="up" hidden aria-label="Subir">↑</button>
+<footer class="ft">Infinity Mods v2.5 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a></footer>
 <nav class="bn"><button data-go="H" class="on">🏠<span>Inicio</span></button><button data-go="P">➕<span>Publicar</span></button><button data-go="U">👤<span>Perfil</span></button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -187,40 +200,33 @@ const COLS=['#2f7d3b','#1e5aa8','#7b2fbe','#b8323a','#c98a0c','#2b2b2b'];let sel
 function cols(){const C=$('#cols');C.textContent='';COLS.forEach(c=>{const b=el('button','sw'+(c===selCol?' on':''));b.style.background=c;b.setAttribute('aria-label','Color '+c);b.onclick=()=>{selCol=c;$('#uBan').style.background=c;cols()};C.append(b)})}
 const fols=uid=>Object.values(profiles).filter(p=>(p.following||[]).includes(uid)).length;
 function badges(uid,box){const ms=mods.filter(m=>m.author===uid),lk=ms.reduce((a,m)=>a+(m.likes||[]).length,0),f=fols(uid),t=[];
-if(isMod&&me&&me.uid===uid)t.push('🛡️ Moderador');if(isPrem&&me&&me.uid===uid)t.push('👑 Premium');if(ms.length)t.push('🌱 Creador');if(ms.length>=5)t.push('⚒️ Constructor');if(lk>=10)t.push('🔥 Popular');if(lk>=50)t.push('💎 Leyenda');if(ms.reduce((a,m)=>a+(m.downloads||0),0)>=100)t.push('📥 100 descargas');if(f>=10)t.push('⭐ Influyente');if((profiles[uid]||{}).donations?.length)t.push('💚 Acepta donaciones');
+if((profiles[uid]||{}).verified)t.push('✅ Verificado');if(isMod&&me&&me.uid===uid)t.push('🛡️ Moderador');if(ms.length)t.push('🌱 Creador');if(ms.length>=5)t.push('⚒️ Constructor');if(lk>=10)t.push('🔥 Popular');if(lk>=50)t.push('💎 Leyenda');const dT=ms.reduce((a,m)=>a+(m.downloads||0),0),rr=ms.map(ratingOf).filter(r=>r.n),rn=rr.reduce((a,r)=>a+r.n,0),ra=rn?rr.reduce((a,r)=>a+r.avg*r.n,0)/rn:0;if(dT>=100)t.push('📥 100 descargas');if(dT>=1000)t.push('🚀 1000 descargas');if(ms.length>=5)t.push('🏗️ Constructor');if(rn>=3&&ra>=4.5)t.push('🌟 Bien valorado');if(f>=10)t.push('⭐ Influyente');if((profiles[uid]||{}).donations?.length)t.push('💚 Acepta donaciones');
 box.textContent='';t.forEach(x=>box.append(el('span','badge',x)));return {n:ms.length,lk,f}}
 function toast(t){const d=el('div','toast',t);document.body.append(d);setTimeout(()=>d.remove(),2200)}
-function author(uid){cur=null;const p=profiles[uid]||{},ms=mods.filter(m=>m.author===uid);$('#xAv').src=p.avatar||'';$('#xN').textContent=p.name||'Alguien';$('#xB').textContent=p.bio||'';
+function author(uid){cur=null;const p=profiles[uid]||{},ms=mods.filter(m=>m.author===uid);$('#xAv').src=p.avatar||'';$('#xN').textContent=(p.name||'Alguien')+(p.verified?' ✅':'');$('#xB').textContent=p.bio||'';
 $('#xBan').style.background=p.color||COLS[0];const st=badges(uid,$('#xBd'));const XF=$('#xF'),flw=me&&((profiles[me.uid]||{}).following||[]).includes(uid);XF.hidden=me&&me.uid===uid;XF.textContent=flw?'Siguiendo ✓':'Seguir';XF.className=flw?'ghost':'btn';XF.style.width='auto';XF.style.padding='8px 28px';XF.onclick=async()=>{if(!me)return login();await db.collection('users').doc(me.uid).set({following:flw?FV.arrayRemove(uid):FV.arrayUnion(uid)},{merge:true});toast(flw?'Dejaste de seguir':'Ahora sigues a '+(p.name||'este creador'));setTimeout(()=>author(uid),400)};const XD=$('#xD');XD.textContent='';const bx=donBox(p);if(bx)XD.append(bx);$('#xS').textContent=st.n+' mods, '+st.lk+' me gusta, '+st.f+' seguidores';const G=$('#xMods');G.textContent='';ms.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);G.append(c)});show('X','Perfil')}
 let profiles={},reg=false,newAv=null,isMod=false,isPrem=false;
-// ⬇️ Opcional: enlace para contactarte (WhatsApp, TikTok, etc.) y comprar Premium
-const CONTACTO='',FREE_MODS=10;
-function premUI(){const p=$('#pmT');p.textContent=isPrem?'Eres Premium 👑: mods ilimitados.':'Plan gratis: hasta '+FREE_MODS+' mods. Premium: mods ilimitados.';$('#pmB').hidden=isPrem;$('#pcW').hidden=isPrem}
+const CONTACTO='';
+function premUI(){}
 
-function upsell(){if(!me)return login();toast('Pídele el código Premium al administrador');if(CONTACTO)window.open(CONTACTO,'_blank')}
-$('#pmB').onclick=upsell;
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function activarPrem(t){if(!me)return login();if(isPrem)return toast('Ya eres Premium 👑');
-try{await db.collection('premium').doc(me.uid).set({code:await sha(t.trim())});isPrem=true;premUI();render();toast('¡Ahora eres Premium! 👑')}catch(e){toast('Código incorrecto')}}
-$('#pcB').onclick=()=>{const t=$('#pcI').value;if(t.trim()){activarPrem(t);$('#pcI').value=''}};
 
-let rpU=null,cmU=null,cms=[],banned={},premL={},bU=null,pU=null,editId=null,isBan=false,prU=null;
+let rpU=null,cmU=null,cms=[],banned={},premL={},bU=null,pU=null,editId=null,isBan=false,prU=null,lim=12;
 function modUI(){$('#mdOk').hidden=!isMod;$('#mdIn').hidden=isMod;watchRp();watchMod()}
 function watchMod(){if(bU){bU();bU=null}if(pU){pU();pU=null}$('#mpBox').hidden=!isMod;if(!isMod)return;
 bU=db.collection('banned').onSnapshot(s=>{banned={};s.docs.forEach(d=>banned[d.id]=1);drawUsers()},()=>{});
-pU=db.collection('premium').onSnapshot(s=>{premL={};s.docs.forEach(d=>premL[d.id]=1);drawUsers()},()=>{})}
-function drawUsers(){if(!isMod||!me)return;const L=$('#mpL'),q=$('#mpQ').value.toLowerCase();L.textContent='';
-Object.entries(profiles).filter(([id,p])=>id!==me.uid&&(p.name||'').toLowerCase().includes(q)).slice(0,30).forEach(([id,p])=>{const r=el('div','drow'),t=el('div');t.append(el('b',null,(p.name||'Alguien')+(banned[id]?' 🚫':'')+(premL[id]?' 👑':'')));r.append(t);
+}
+function drawUsers(){if(!isMod||!me)return;$('#mpS').textContent='📊 '+Object.keys(profiles).length+' usuarios · '+mods.length+' mods · '+Object.keys(banned).length+' baneados';const L=$('#mpL'),q=$('#mpQ').value.toLowerCase();L.textContent='';
+Object.entries(profiles).filter(([id,p])=>id!==me.uid&&(p.name||'').toLowerCase().includes(q)).slice(0,30).forEach(([id,p])=>{const r=el('div','drow'),t=el('div');t.append(el('b',null,(p.name||'Alguien')+(banned[id]?' 🚫':'')+(p.verified?' ✅':'')));r.append(t);
 const b=el('button','ghost',banned[id]?'Desbanear':'Banear');b.onclick=()=>banned[id]?db.collection('banned').doc(id).delete():confirm('¿Banear a '+(p.name||'este usuario')+'?')&&db.collection('banned').doc(id).set({at:Date.now(),by:me.uid});
-const pr=el('button','ghost',premL[id]?'Quitar 👑':'Dar 👑');pr.onclick=()=>premL[id]?db.collection('premium').doc(id).delete():db.collection('premium').doc(id).set({code:'mod',by:me.uid});
 const cl=el('button','ghost','Limpiar');cl.onclick=()=>confirm('¿Borrar bio, foto, red social y donaciones?')&&db.collection('users').doc(id).set({bio:'',avatar:'',social:'',donations:[]},{merge:true}).then(()=>toast('Perfil limpiado'));
-r.append(b,pr,cl);L.append(r)})}
-function newMod(){editId=null;$('#f').reset();$('#img').required=true;$('#sb').textContent='Publicar mod'}
-function startEdit(m){editId=m.id;$('#n').value=m.name;$('#ed').value=m.edition;$('#v').value=m.version;$('#lo').value=m.loader;$('#d').value=m.desc;$('#u').value=m.fileUrl;$('#img').required=false;$('#st').textContent='Deja la imagen vacía para conservar la actual.';$('#sb').textContent='Guardar cambios';show('P','Editar mod')}
+const vf=el('button','ghost',p.verified?'Quitar ✅':'Verificar ✅');vf.onclick=()=>db.collection('users').doc(id).set({verified:!p.verified},{merge:true}).then(()=>toast('Listo')).catch(()=>toast('No se pudo'));r.append(b,vf,cl);L.append(r)})}
+function newMod(){editId=null;dupImg=null;$('#f').reset();$('#dc').textContent='0/800';$('#pv').hidden=true;restoreDraft();$('#kind').disabled=false;$('#kind').value=kd;pubKind();$('#img').required=true;$('#sb').textContent='Publicar mod'}
+function startEdit(m){editId=m.id;$('#kind').value=m.kind||'mod';pubKind();$('#kind').disabled=true;$('#n').value=m.name;$('#ed').value=m.edition;$('#v').value=m.version;$('#lo').value=m.loader;$('#d').value=m.desc;$('#dc').textContent=m.desc.length+'/800';$('#u').value=m.fileUrl;$('#cat').value=m.cat||'Otros';$('#tg').value=(m.tags||[]).join(', ');$('#yt').value=m.video||'';$('#lg').value=m.log||'';$('#img').required=false;$('#st').textContent='Deja la imagen vacía para conservar la actual.';$('#sb').textContent='Guardar cambios';show('P','Editar mod')}
 function watchRp(){if(rpU){rpU();rpU=null}if(!isMod){$('#rpBox').hidden=true;return}
 rpU=db.collection('reports').onSnapshot(s=>{const L=$('#rpL');L.textContent='';$('#rpBox').hidden=!s.size;s.docs.forEach(d=>{const r=d.data(),w=el('div','drow'),t=el('div');t.append(el('b',null,r.modName+': '),document.createTextNode(r.reason));w.append(t);const v=el('button','ghost','Ver');v.onclick=()=>open(r.mod);const k=el('button','ghost','Ignorar');k.onclick=()=>d.ref.delete();w.append(v,k);L.append(w)})},()=>{})}
 function watchCm(id){if(cmU)cmU();cms=[];drawCm();cmU=db.collection('comments').where('mod','==',id).onSnapshot(s=>{cms=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.created-b.created);drawCm()},()=>{})}
-function drawCm(){const C=$('#cm');C.textContent='';if(!cms.length)C.append(el('p','empty','Sé el primero en comentar.'));cms.forEach(c=>{const r=el('div','drow'),t=el('div'),p=profiles[c.author]||{};t.append(el('b',null,(p.name||c.name||'Alguien')+': '),document.createTextNode(c.text));r.append(t);if(me&&(me.uid===c.author||isMod)){const x=el('button','ghost','✕');x.onclick=()=>db.collection('comments').doc(c.id).delete();r.append(x)}C.append(r)})}
+function drawCm(){const C=$('#cm');C.textContent='';$('#cmN').textContent=cms.length?'('+cms.length+')':'';if(!cms.length)C.append(el('p','empty','Sé el primero en comentar.'));cms.forEach(c=>{const r=el('div','drow'),t=el('div'),p=profiles[c.author]||{};t.append(el('b',null,(p.name||c.name||'Alguien')+(p.verified?' ✅':'')+': '),document.createTextNode(c.text));r.append(t);{const rp=el('button','ghost','↩️');rp.setAttribute('aria-label','Responder');rp.onclick=()=>{const i=$('#ct');i.value='@'+(p.name||c.name||'Alguien')+' '+i.value;i.focus()};r.append(rp)}if(me&&(me.uid===c.author||isMod)){const x=el('button','ghost','✕');x.onclick=()=>db.collection('comments').doc(c.id).delete();r.append(x)}if(me&&me.uid!==c.author){const fl=el('button','ghost','🚩');fl.setAttribute('aria-label','Reportar comentario');fl.onclick=async()=>{if(!confirm('¿Reportar este comentario?'))return;try{await db.collection('reports').add({mod:cur,modName:'Comentario de '+(p.name||c.name||'alguien'),by:me.uid,reason:c.text.slice(0,150),created:Date.now()});toast('Reporte enviado')}catch(e){toast('No se pudo reportar')}};r.append(fl)}C.append(r)})}
 $('#mdB').onclick=async()=>{const c=$('#mdC').value.trim();if(!c||c.includes('/')){$('#mdM').textContent='Escribe un código válido.';return}
 try{await db.collection('admins').doc(me.uid).set({code:c});isMod=true;$('#mdC').value='';$('#mdM').textContent='';modUI();render();toast('Ahora eres moderador 🛡️')}catch(e){$('#mdM').textContent='Código incorrecto.'}};
 const login=()=>show('A','Cuenta');
@@ -248,51 +254,165 @@ if(me){const b=el('button','ghost me'),p=profiles[me.uid]||{},im=el('img','av');
 else{const b=el('button','btn','Entrar');b.style.width='auto';b.style.padding='8px 14px';b.onclick=login;A.append(b)}}
 auth.onAuthStateChanged(async u=>{me=u;isMod=false;isPrem=false;isBan=false;if(prU){prU();prU=null}modUI();premUI();hdr();render();
 if(u){try{const a=await db.collection('admins').doc(u.uid).get();if(a.exists){isMod=true;modUI();render()}}catch(e){}
-prU=db.collection('premium').doc(u.uid).onSnapshot(q=>{isPrem=q.exists&&(!q.data().until||q.data().until>Date.now());premUI();render()},()=>{});
 try{const bn=await db.collection('banned').doc(u.uid).get();if(bn.exists)isBan=true}catch(e){}
 try{const r=db.collection('users').doc(u.uid),d=await r.get();if(!d.exists)await r.set({name:u.displayName||(u.email||'Jugador').split('@')[0],bio:'',avatar:u.photoURL||''})}catch(e){}}});
 db.collection('mods').orderBy('created','desc').onSnapshot(s=>{mods=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render();if(!booted){booted=true;const h=location.hash.slice(1);if(h&&mods.some(m=>m.id===h))open(h)}},e=>{loaded=true;$('#all').textContent='Error al cargar: '+e.message});
-$('#q').oninput=render;$('#lf').onchange=render;$('#mpQ').oninput=drawUsers;
-$('#dDl').onclick=()=>{if(cur)db.collection('mods').doc(cur).update({downloads:FV.increment(1)}).catch(()=>{})};
-$('#cf').onsubmit=async e=>{e.preventDefault();if(!me)return login();const t=$('#ct').value.trim();if(!t||!cur)return;if(isBan)return toast('Tu cuenta está suspendida');try{await db.collection('comments').add({mod:cur,author:me.uid,name:me.displayName||'Jugador',text:t,created:Date.now()});$('#ct').value=''}catch(x){toast('No se pudo enviar')}};
+$('#q').oninput=()=>{lim=12;render()};$('#lf').onchange=render;$('#vf').onchange=render;$('#cf').onchange=render;$('#mpQ').oninput=drawUsers;
+const cntDl=()=>{if(cur)addDl(cur);if(cur)db.collection('mods').doc(cur).update({downloads:FV.increment(1)}).catch(()=>{})};
+$('#dDl').onclick=e=>{if(LS('imDlWarn')){cntDl();return}e.preventDefault();const u=$('#dDl').href;modal('Antes de descargar ⚠️','Los mods los suben usuarios. Descarga solo de creadores en los que confíes, no abras archivos .exe o .bat y, si dudas, repórtalo con 🚩.','Entendido, descargar',()=>{LS('imDlWarn',1);cntDl();window.open(u,'_blank')})};
+$('#cmF').onsubmit=async e=>{e.preventDefault();if(!me)return login();const t=$('#ct').value.trim();if(!t||!cur)return;if(isBan)return toast('Tu cuenta está suspendida');if(!isMod&&/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|gg|xyz|ly|to|tv|link|club|shop)\b)/i.test(t))return toast('No se permiten enlaces en comentarios');if(Date.now()-lastC<10000)return toast('Espera unos segundos antes de comentar');lastC=Date.now();try{await db.collection('comments').add({mod:cur,author:me.uid,name:me.displayName||'Jugador',text:t,created:Date.now()});$('#ct').value=''}catch(x){toast('No se pudo enviar')}};
 const likeBtn=m=>{const l=m.likes||[],on=me&&l.includes(me.uid),b=el('button','lk'+(on?' on':''),'♥ '+l.length);
 b.onclick=e=>{e.stopPropagation();if(!me)return login();db.collection('mods').doc(m.id).update({likes:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)})};return b};
 const img=m=>{const i=el('img');i.src=m.imageUrl||'';i.alt='';i.loading='lazy';return i};
 function mini(m){const c=el('div','mini');c.append(img(m),el('p',null,m.name));c.onclick=()=>open(m.id);return c}
 function render(){const q=$('#q').value.toLowerCase();
-const r=mods.filter(m=>(ed==='all'||m.edition===ed||(ed==='fol'&&me&&((profiles[me.uid]||{}).following||[]).includes(m.author)))&&(!$('#lf').value||m.loader===$('#lf').value)&&(m.name+' '+m.desc+' '+nm(m)).toLowerCase().includes(q));const so=$('#sort').value;if(so==='top')r.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);if(so==='dl')r.sort((a,b)=>(b.downloads||0)-(a.downloads||0));r.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+const r=mods.filter(m=>(ed==='all'||m.edition===ed||(ed==='fol'&&me&&((profiles[me.uid]||{}).following||[]).includes(m.author)))&&(!$('#lf').value||m.loader===$('#lf').value)&&(!$('#vf').value||m.version===$('#vf').value)&&(!$('#cf').value||m.cat===$('#cf').value)&&((m.kind||'mod')===kd)&&(!r4||ratingOf(m).avg>=4)&&(m.name+' '+m.desc+' '+nm(m)+' '+(m.cat||'')+' '+m.loader+' '+(m.tags||[]).join(' ')).toLowerCase().includes(q));const so=$('#sort').value;if(so==='top')r.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);if(so==='dl')r.sort((a,b)=>(b.downloads||0)-(a.downloads||0));if(so==='views')r.sort((a,b)=>(b.views||0)-(a.views||0));if(so==='star')r.sort((a,b)=>ratingOf(b).avg-ratingOf(a).avg);if(so==='az')r.sort((a,b)=>a.name.localeCompare(b.name,'es'));if(so==='old')r.sort((a,b)=>a.created-b.created);r.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+heroStats();topCreators();hot();rec();savedRow();extras();homeRows();$('#cnt').textContent='('+r.length+')';
 const T=$('#trend');T.textContent='';[...r].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length).slice(0,8).forEach(m=>T.append(mini(m)));
-const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?'Ningún mod coincide.':'Aún no hay mods. Toca Publicar para subir el primero.'));
-r.forEach(m=>{const c=el('div','cell');c.append(img(m));if(Date.now()-m.created<3*864e5)c.append(el('span','new','Nuevo'));c.append(likeBtn(m),el('b',null,(m.pinned?'📌 ':'')+m.name),el('small',null,m.desc));c.onclick=()=>open(m.id);A.append(c)});
+const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?'Ningún mod coincide.':'Aún no hay mods. Toca Publicar para subir el primero.'));if(mods.length&&!r.length){const cb=el('button','ghost','🧹 Limpiar filtros');cb.onclick=()=>$('#clr').click();A.append(cb)}
+r.slice(0,lim).forEach(m=>{const c=el('div','cell');c.append(img(m));if(Date.now()-m.created<3*864e5)c.append(el('span','new','Nuevo'));c.append(likeBtn(m),el('b',null,(m.pinned?'📌 ':'')+m.name),el('small',null,m.desc),statEl(m));c.onclick=()=>open(m.id);A.append(c)});
+if(r.length>lim){const vm=el('button','ghost','Ver más ('+(r.length-lim)+')');vm.style.gridColumn='1/-1';vm.onclick=()=>{lim+=12;render()};A.append(vm);new IntersectionObserver((e,ob)=>{if(e[0].isIntersecting){ob.disconnect();lim+=12;render()}}).observe(vm)}
 const U=$('#uMods');if(U&&me){U.textContent='';const mine=mods.filter(m=>m.author===me.uid),lk=mine.reduce((a,m)=>a+(m.likes||[]).length,0);
 const us=badges(me.uid,$('#uBd'));$('#uSt').textContent=mine.length+' mods, '+lk+' me gusta, '+us.f+' seguidores, '+mine.reduce((a,m)=>a+(m.downloads||0),0)+' descargas';const FV2=$('#uFav');FV2.textContent='';const fav=mods.filter(m=>(m.likes||[]).includes(me.uid));if(!fav.length)FV2.append(el('p','empty','Dale ♥ a mods para guardarlos aquí.'));fav.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);FV2.append(c)});if(!mine.length)U.append(el('p','empty','Aún no publicas mods.'));
 mine.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);U.append(c)})}
 if(cur)open(cur,true)}
+function count(e,to){const f=+e.dataset.v||0;if(f===to)return;e.dataset.v=to;const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(f+(to-f)*k).toLocaleString('es');if(k<1)requestAnimationFrame(s)})(t0)}
+function heroStats(){document.title=mods.length?'Infinity Mods · '+mods.length+' mods':'Infinity Mods';fillV();const H=$('#hs');if(!H.children.length)['Publicaciones','Descargas','Creadores','Me gusta'].forEach(l=>{const d=el('div');d.append(el('b',null,'0'),el('span',null,l));H.append(d)});
+[mods.length,mods.reduce((a,m)=>a+(m.downloads||0),0),new Set(mods.map(m=>m.author)).size,mods.reduce((a,m)=>a+(m.likes||[]).length,0)].forEach((n,i)=>count(H.children[i].firstChild,n));
+const dm=mods.length?[...mods].sort((a,b)=>a.created-b.created)[Math.floor(Date.now()/864e5)%mods.length]:null,B=$('#dayB');B.hidden=!dm;if(dm){B.textContent='⭐ Mod del día: '+dm.name;B.onclick=()=>open(dm.id)}}
+function topCreators(){const T=$('#top');T.textContent='';const g={};mods.forEach(m=>{const a=g[m.author]=g[m.author]||{id:m.author,s:0};a.s+=(m.likes||[]).length*2+(m.downloads||0)});
+Object.values(g).sort((a,b)=>b.s-a.s).slice(0,6).forEach((a,i)=>{const p=profiles[a.id]||{},c=el('div','mini'),im=p.avatar?Object.assign(el('img'),{src:p.avatar,alt:''}):el('div','ph',(p.name||'?')[0]);c.append(im,el('p',null,['🥇','🥈','🥉','4º','5º','6º'][i]+' '+(p.name||'Creador')));c.onclick=()=>author(a.id);T.append(c)})}
+function hot(){const l=[...mods].filter(m=>m.downloads&&(m.kind||'mod')===kd).sort((a,b)=>b.downloads-a.downloads).slice(0,8);$('#hotW').hidden=!l.length;const H=$('#hot');H.textContent='';l.forEach(m=>H.append(mini(m)))}
+function seen(id){try{const a=JSON.parse(localStorage.getItem('imRec')||'[]').filter(x=>x!==id);a.unshift(id);localStorage.setItem('imRec',JSON.stringify(a.slice(0,10)))}catch(e){}}
+function rec(){let ids=[];try{ids=JSON.parse(localStorage.getItem('imRec')||'[]')}catch(e){}const l=ids.map(i=>mods.find(m=>m.id===i)).filter(Boolean),R=$('#rec');R.textContent='';$('#recW').hidden=!l.length;l.slice(0,8).forEach(m=>R.append(mini(m)))}
+addEventListener('scroll',()=>{$('#up').hidden=scrollY<600},{passive:true});$('#up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='/'){e.preventDefault();show('H');$('#q').focus()}if(e.key==='Escape'&&!$('#back').hidden)$('#back').click();if(cur&&!$('#vD').hidden&&/^Arrow(Left|Right)$/.test(e.key)){const j=mods.findIndex(x=>x.id===cur)+(e.key==='ArrowRight'?1:-1);if(mods[j])open(mods[j].id)}});
+function ratingOf(m){const v=Object.values(m.stars||{});return{n:v.length,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:0}}
+function statEl(m){const r=ratingOf(m),x=el('small',null,(m.kind==='app'?m.loader+' · ':'')+(m.cat?m.cat+' · ':'')+'⬇ '+(m.downloads||0)+' · 👁 '+(m.views||0)+(r.n?' · ⭐ '+r.avg.toFixed(1):''));x.style.height='auto';return x}
+function rate(m,i){if(!me)return login();if(isBan)return toast('Tu cuenta está suspendida');if(m.author===me.uid)return toast('No puedes calificar tu propio mod');db.collection('mods').doc(m.id).update({['stars.'+me.uid]:i}).then(()=>{toast('¡Gracias por calificar! ⭐');confetti()}).catch(()=>toast('No se pudo calificar'))}
+function ago(t){const m=(Date.now()-t)/6e4;if(m<1)return'hace un momento';if(m<60)return'hace '+Math.floor(m)+' min';const h=m/60;if(h<24)return'hace '+Math.floor(h)+' h';const d=h/24;return d<30?'hace '+Math.floor(d)+' d':'hace '+Math.floor(d/30)+' mes(es)'}
+function fillV(){const S=$('#vf'),v=S.value,l=[...new Set(mods.filter(m=>(m.kind||'mod')===kd).map(m=>m.version).filter(Boolean))].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})),k=l.join();if(S.dataset.k===k)return;S.dataset.k=k;S.textContent='';S.append(new Option('Todas las versiones',''));l.forEach(x=>S.append(new Option(x,x)));S.value=l.includes(v)?v:''}
+const ACC=[['#2f7d3b','#4cc25e'],['#1e6fd9','#5aa9ff'],['#8a3fd1','#c08bff'],['#d1572f','#ff9a6b'],['#c9a227','#ffd75e']];
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+function acc(i){const c=ACC[i%ACC.length],r=document.documentElement.style;r.setProperty('--gr',c[0]);r.setProperty('--gr2',c[1]);LS('imAcc',i%ACC.length)}
+function theme(l){document.body.classList.toggle('lt',l);$('#th').textContent=l?'☀️ Claro':'🌙 Oscuro';LS('imLt',l?1:0)}
+function view(o){$('#all').classList.toggle('one',o);$('#vw').textContent=o?'☰ Lista':'▦ Cuadrícula';LS('imOne',o?1:0)}
+acc(+LS('imAcc')||0);theme(LS('imLt')==null?matchMedia('(prefers-color-scheme: light)').matches:LS('imLt')==='1');view(LS('imOne')==='1');
+$('#ac').onclick=()=>acc((+LS('imAcc')||0)+1);$('#th').onclick=()=>theme(!document.body.classList.contains('lt'));$('#vw').onclick=()=>view(!$('#all').classList.contains('one'));
+$('#rnd').onclick=()=>mods.length?open(mods[Math.random()*mods.length|0].id):toast('Aún no hay mods');
+$('#d').oninput=()=>{$('#dc').textContent=$('#d').value.length+'/800'};
+$('#img').onchange=()=>{const f=$('#img').files[0];$('#pv').hidden=!f;if(f)$('#pv').src=URL.createObjectURL(f)};
+addEventListener('offline',()=>toast('Sin conexión 📡'));addEventListener('online',()=>toast('Conectado de nuevo ✅'));
+function modal(t,txt,bt,fn){const o=el('div'),b=el('div'),h=el('h3',null,t),p=el('p','meta',txt),x=el('button','btn',bt||'Cerrar');o.style.cssText='position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px';b.style.cssText='background:var(--sf);border:1px solid var(--gr2);border-radius:14px;padding:18px;max-width:340px;max-height:80vh;overflow:auto';h.style.marginTop='0';p.style.whiteSpace='pre-line';x.onclick=()=>{o.remove();if(fn)fn()};b.append(h,p,x);o.append(b);document.body.append(o)}
+function welcome(){if(LS('imWelcome'))return;LS('imWelcome',1);modal('¡Bienvenido a Infinity Mods! ♾️','• Busca y descarga mods de Java y Bedrock.\n• Dale ♥ y ⭐ a tus favoritos y sigue a tus creadores.\n• Inicia sesión para publicar tus propios mods.')}
+setTimeout(welcome,3500);
+let lastC=0,kd='mod';
+const PLAT=['Android (APK)','Windows','macOS','Linux','iOS','Web'],ACATS=['Juegos','Herramientas','Social','Educación','Productividad','Entretenimiento','Otros'],LOAD=['Fabric','Forge','NeoForge','Add-on (Bedrock)'];
+function fillSel(S,l,first){const v=S.value;S.textContent='';if(first!=null)S.append(new Option(first,''));l.forEach(x=>S.append(new Option(x,x)));S.value=l.includes(v)?v:(first!=null?'':l[0])}
+function setKind(k){kd=k;const a=k==='app';document.querySelectorAll('#kt button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+fillSel($('#lf'),a?PLAT:LOAD,a?'Todas las plataformas':'Todos los loaders');fillSel($('#cf'),a?ACATS:CATS,'Todas las categorías');$('#vf').dataset.k='';$('#vf').value='';
+document.querySelectorAll('[data-e="java"],[data-e="bedrock"]').forEach(b=>b.style.display=a?'none':'');if(a)document.querySelector('[data-e="all"]').click();
+$('#q').placeholder=a?'Busca una app aquí':'Busca un mod aquí';$('#hAll').textContent=a?'Apps disponibles':'Mods disponibles';$('#hTr').textContent=a?'Apps en tendencia':'Mods en tendencia';lim=12;render()}
+function pubKind(){const a=$('#kind').value==='app';fillSel($('#lo'),a?PLAT:LOAD);fillSel($('#cat'),a?ACATS:CATS);$('#cat').value='Otros';$('#ed').value=a?'app':'java';
+$('#ed').style.display=document.querySelector('label[for=ed]').style.display=a?'none':'';
+document.querySelector('label[for=v]').textContent=a?'Versión de la app':'Versión de Minecraft';document.querySelector('label[for=lo]').textContent=a?'Plataforma':'Loader';$('#v').placeholder=a?'1.0.0':'1.21.4'}
+$('#kind').onchange=pubKind;document.querySelectorAll('#kt button').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+const TIPS=['Usa / en tu teclado para buscar rápido.','Dale ⭐ a los mods que más te gusten para ayudar a otros.','Guarda 🔖 los mods para probarlos después.','Revisa que la versión del mod coincida con tu Minecraft.','Reporta con 🚩 lo que parezca sospechoso.','Sigue a tus creadores favoritos para ver sus novedades.'];
+function extras(){const C=$('#catR');C.textContent='';const g={};mods.forEach(m=>{if(m.cat&&(m.kind||'mod')===kd)g[m.cat]=(g[m.cat]||0)+1});
+Object.entries(g).sort((a,b)=>b[1]-a[1]).forEach(([c,n])=>{const b=el('button','ghost','🏷️ '+c+' ('+n+')');b.style.flex='0 0 auto';b.onclick=()=>{$('#cf').value=c;lim=12;render();$('#all').scrollIntoView({behavior:'smooth'})};C.append(b)});
+const fo=me?((profiles[me.uid]||{}).following||[]):[],fl=mods.filter(m=>fo.includes(m.author)&&m.created>Date.now()-6048e5).slice(0,8);$('#flW').hidden=!fl.length;const F=$('#fl');F.textContent='';fl.forEach(m=>F.append(mini(m)));
+const pn=mods.filter(m=>m.pinned&&(m.kind||'mod')===kd).slice(0,8);$('#pnW').hidden=!pn.length;const P=$('#pn');P.textContent='';pn.forEach(m=>P.append(mini(m)));
+const B=$('#uBars');B.textContent='';if(me){const l=mods.filter(m=>m.author===me.uid&&m.downloads).sort((a,b)=>b.downloads-a.downloads).slice(0,5),mx=l.length?l[0].downloads:1;if(l.length)B.append(el('p','meta','📈 Tus mods más descargados'));l.forEach(m=>{const d=el('div'),i=el('i');i.style.width=Math.max(3,m.downloads/mx*60)+'%';d.append(el('span',null,m.name),i,el('small',null,String(m.downloads)));B.append(d)})}
+document.querySelectorAll('#kt button').forEach(b=>b.textContent=(b.dataset.k==='app'?'📱 Apps':'🎮 Mods')+' ('+mods.filter(m=>(m.kind||'mod')===b.dataset.k).length+')');$('#hi').textContent=me?'Hola, '+((profiles[me.uid]||{}).name||me.displayName||'jugador')+' 👋':'Bienvenido a Infinity Mods 👋';$('#tipP').textContent='💡 '+TIPS[Math.floor(Date.now()/864e5)%TIPS.length]}
+function sd(o){document.body.classList.toggle('nodata',o);LS('imSd',o?1:0)}sd(LS('imSd')==='1');
+$('#sd').onclick=e=>{e.preventDefault();sd(!document.body.classList.contains('nodata'));toast(document.body.classList.contains('nodata')?'Imágenes ocultas 📉':'Imágenes visibles')};
+document.addEventListener('click',e=>{if(e.target.closest('.lk')&&navigator.vibrate)navigator.vibrate(15)});
+addEventListener('keydown',e=>{if(e.key==='?'&&!e.target.matches('input,textarea,select'))modal('Atajos de teclado ⌨️','/  →  Buscar\nEsc  →  Volver\n← →  →  Mod anterior o siguiente\n?  →  Esta ayuda')});
+let tt=0;$('#ttl').onclick=()=>{if(++tt>=5){tt=0;confetti();toast('Modo Infinity 🌈♾️')}};
+$('#sort').value=LS('imSort')||'new';$('#sort').addEventListener('change',()=>LS('imSort',$('#sort').value));
+function confetti(){for(let i=0;i<24;i++){const e=el('span','cf',['🎉','✨','⭐','💚'][i%4]);e.style.left=Math.random()*100+'vw';e.style.fontSize=14+Math.random()*16+'px';e.style.animationDelay=Math.random()*.4+'s';document.body.append(e);setTimeout(()=>e.remove(),2300)}}
+function descTxt(t){const D=$('#dDesc');D.textContent='';if(t.length<=220){D.textContent=t;return}const tx=document.createTextNode(t.slice(0,220)+'… '),b=el('button',null,'Ver más');b.style.cssText='background:none;border:0;color:var(--gr2);font-weight:700;cursor:pointer;padding:0';let f=0;b.onclick=()=>{f=!f;tx.textContent=f?t+' ':t.slice(0,220)+'… ';b.textContent=f?'Ver menos':'Ver más'};D.append(tx,b)}
+db.collection('config').doc('anuncio').onSnapshot(d=>{const t=d.exists?d.data().text:'',A=$('#ann');A.textContent='';if(!t||LS('imAnn')===t){A.hidden=true;return}const x=el('button','ghost','✕');x.style.cssText='float:right;padding:2px 8px';x.onclick=()=>{LS('imAnn',t);A.hidden=true};A.append(x,el('b',null,'📣 '),document.createTextNode(t));A.hidden=false},()=>{});
+$('#anB').onclick=()=>{const t=$('#anI').value.trim();if(!t)return;db.collection('config').doc('anuncio').set({text:t,by:me.uid,at:Date.now()}).then(()=>{toast('Anuncio publicado');$('#anI').value=''}).catch(()=>toast('No se pudo publicar'))};
+$('#anX').onclick=()=>db.collection('config').doc('anuncio').delete().then(()=>toast('Anuncio quitado')).catch(()=>toast('No se pudo quitar'));
+$('#tpl').onclick=()=>{if($('#d').value.trim()&&!confirm('Esto reemplaza tu descripción. ¿Seguir?'))return;$('#d').value='✨ Qué hace:\n\n🧩 Características:\n- \n- \n\n📥 Instalación:\n1. \n\n⚙️ Requisitos:\n'+($('#kind').value==='app'?'- Android 8 o superior':'- Minecraft '+($('#v').value||'1.21'))+'\n';$('#d').oninput()};
+$('#u').oninput=()=>{const v=$('#u').value.trim(),h=$('#uh');if(!v){h.textContent='';return}if($('#kind').value==='app'&&/\.apk(\?|$)/i.test(v))$('#lo').value='Android (APK)';let ok=false;try{const u=new URL(v);ok=u.protocol==='https:'&&/(^|\.)(mediafire\.com|drive\.google\.com|mega\.nz|dropbox\.com|github\.com|curseforge\.com|modrinth\.com)$/.test(u.hostname)}catch(e){}h.textContent=ok?'✅ Enlace reconocido':'⚠️ Usa un enlace https de MediaFire, Drive, MEGA, Dropbox, GitHub, CurseForge o Modrinth';h.className='meta '+(ok?'':'err')};
+$('#exB').onclick=()=>{if(!me)return;const d=mods.filter(m=>m.author===me.uid).map(({imageUrl,...r})=>r),a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='mis-mods.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Exportado ✅')};
+const FS=[15,17,19];function fsz(i){document.body.style.fontSize=FS[i%3]+'px';LS('imFs',i%3)}fsz(+LS('imFs')||0);$('#fs').onclick=e=>{e.preventDefault();fsz((+LS('imFs')||0)+1)};
+const CATS=['Armas','Mascotas','Tecnología','Magia','Aventura','Utilidad','Gráficos','Otros'];CATS.forEach(c=>{$('#cat').append(new Option(c,c));$('#cf').append(new Option(c,c))});$('#cat').value='Otros';
+const saved=()=>{try{return JSON.parse(LS('imSave')||'[]')}catch(e){return[]}};
+function savedRow(){const l=saved().map(i=>mods.find(m=>m.id===i)).filter(Boolean),R=$('#sv');R.textContent='';$('#svW').hidden=!l.length;l.forEach(m=>R.append(mini(m)))}
+function rsDraw(){let a=[];try{a=JSON.parse(LS('imQ')||'[]')}catch(e){}const R=$('#rs');R.textContent='';a.forEach(t=>{const b=el('button','ghost','🕘 '+t);b.onclick=()=>{$('#q').value=t;lim=12;render()};R.append(b)})}
+$('#q').addEventListener('change',()=>{const v=$('#q').value.trim();if(v.length<2)return;let a=[];try{a=JSON.parse(LS('imQ')||'[]')}catch(e){}LS('imQ',JSON.stringify([v,...a.filter(x=>x!==v)].slice(0,5)));rsDraw()});rsDraw();
+$('#clr').onclick=()=>{$('#q').value='';['lf','vf','cf'].forEach(k=>$('#'+k).value='');$('#sort').value='new';document.querySelector('[data-e="all"]').click()};
+$('#dImg').style.cursor='zoom-in';$('#dImg').onclick=()=>{const o=el('div'),i=el('img');o.style.cssText='position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:12px';i.src=$('#dImg').src;i.alt='';i.style.cssText='max-width:100%;max-height:100%;border-radius:10px';o.append(i);o.onclick=()=>o.remove();document.body.append(o)};
+function saveDraft(){if(editId)return;LS('imDraft',JSON.stringify(['n','v','d','u'].map(k=>$('#'+k).value)))}
+function restoreDraft(){try{const a=JSON.parse(LS('imDraft')||'[]');['n','v','d','u'].forEach((k,i)=>$('#'+k).value=a[i]||'');$('#dc').textContent=$('#d').value.length+'/800'}catch(e){}}
+$('#f').addEventListener('input',saveDraft);
+$('#rl').onclick=e=>{e.preventDefault();modal('Reglas de la comunidad 📜','1. Publica solo mods tuyos o con permiso del autor.\n2. Nada de malware, estafas ni contenido ofensivo.\n3. Respeta a los demás en los comentarios.\n4. Usa 🚩 para reportar contenido dudoso.\n5. Los moderadores pueden editar o borrar lo que rompa las reglas.')};
+$('#abt').onclick=e=>{e.preventDefault();modal('Acerca de Infinity Mods ♾️','Versión 2.5\nUna web hecha por la comunidad para compartir mods de Minecraft Java y Bedrock.\nNo está afiliada con Mojang ni Microsoft.')};
+function newSince(){const t=+LS('imLast')||0;if(!t)return;const n=mods.filter(m=>m.created>t).length;if(n)toast('🆕 '+n+' mod'+(n>1?'s':'')+' nuevo'+(n>1?'s':'')+' desde tu última visita')}
+const iv=setInterval(()=>{if(loaded){clearInterval(iv);setTimeout(()=>{newSince();LS('imLast',Date.now())},4000)}},500);
 function fmt(b){return b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(0)+' MB'}
 function open(id,quiet){const m=mods.find(x=>x.id===id);if(!m){cur=null;return show('H')}cur=id;
-$('#dImg').src=m.imageUrl||'';$('#dName').textContent=m.name;$('#dDesc').textContent=m.desc;
-$('#dMeta').textContent=(m.edition==='java'?'Java':'Bedrock')+', '+m.loader+', MC '+m.version+', por '+nm(m)+' · ⬇ '+(m.downloads||0);
+$('#dImg').src=m.imageUrl||'';$('#dName').textContent=m.name;descTxt(m.desc);
+$('#dMeta').textContent=(m.kind==='app'?'App, '+m.loader+', v'+m.version:(m.edition==='java'?'Java':'Bedrock')+', '+m.loader+', MC '+m.version)+', por '+nm(m)+(isVer(m.author)?' ✅':'')+' · ⬇ '+(m.downloads||0)+' · 👁 '+(m.views||0)+' · '+ago(m.created)+(m.updated&&m.updated-m.created>6e4?' · actualizado '+ago(m.updated):'');
 $('#dDl').href=/^https:\/\//.test(m.fileUrl)?m.fileUrl:'#';const A=$('#dActs');A.textContent='';const lb=likeBtn(m);lb.className='ghost';A.append(lb);const au=el('button','ghost','👤 '+nm(m));au.onclick=()=>author(m.author);A.append(au);
 const pa=profiles[m.author]||{};if((pa.donations||[]).length){const dn=el('button','ghost','💚 Donar');dn.style.borderColor='var(--gr2)';dn.onclick=()=>author(m.author);A.append(dn)}
 const sh=el('button','ghost','Compartir');sh.onclick=async()=>{const u=location.origin+location.pathname+'#'+m.id;try{if(navigator.share)await navigator.share({title:m.name,url:u});else{await navigator.clipboard.writeText(u);toast('Enlace copiado')}}catch(e){}};A.append(sh);
+const wa=el('button','ghost','💬 WhatsApp');wa.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(m.name+' - Infinity Mods '+location.origin+location.pathname+'#'+m.id),'_blank');A.append(wa);
+const cp=el('button','ghost','📋 Copiar enlace');cp.onclick=()=>navigator.clipboard.writeText(m.fileUrl).then(()=>toast('Enlace de descarga copiado'),()=>toast('No se pudo copiar'));A.append(cp);
+const sv=el('button','ghost',saved().includes(m.id)?'🔖 Guardado':'🔖 Guardar');sv.onclick=()=>{let a=saved();a=a.includes(m.id)?a.filter(x=>x!==m.id):[m.id,...a];LS('imSave',JSON.stringify(a));sv.textContent=a.includes(m.id)?'🔖 Guardado':'🔖 Guardar';savedRow()};A.append(sv);if(m.cat){const ct=el('button','ghost','🏷️ '+m.cat);ct.onclick=()=>{$('#cf').value=m.cat;show('H');render()};A.append(ct)}
+const ix=mods.findIndex(x=>x.id===id);[['◀',ix-1],['▶',ix+1]].forEach(([t,j])=>{if(mods[j]){const b=el('button','ghost',t);b.setAttribute('aria-label',j<ix?'Mod anterior':'Mod siguiente');b.onclick=()=>open(mods[j].id);A.append(b)}});
 if(me&&(m.author===me.uid||isMod)){const e2=el('button','ghost','✏️ Editar');e2.onclick=()=>startEdit(m);A.append(e2)}
+extraDetail(m);extraActs(m,A);
 if(isMod){const pn=el('button','ghost',m.pinned?'📌 Quitar fijado':'📌 Fijar');pn.onclick=()=>db.collection('mods').doc(m.id).update({pinned:!m.pinned}).then(()=>toast('Listo'));A.append(pn)}
 if(me&&m.author!==me.uid){const rp=el('button','ghost','🚩 Reportar');rp.onclick=async()=>{const r=prompt('¿Por qué reportas este mod?');if(!r)return;try{await db.collection('reports').add({mod:m.id,modName:m.name,by:me.uid,reason:r.slice(0,200),created:Date.now()});toast('Reporte enviado')}catch(e){toast('No se pudo reportar')}};A.append(rp)}
 if(me&&(m.author===me.uid||isMod)){const x=el('button','ghost',m.author===me.uid?'Eliminar mod':'🛡️ Eliminar (moderador)');x.onclick=async()=>{if(!confirm('¿Eliminar este mod?'))return;
 try{await db.collection('mods').doc(m.id).delete();cur=null;show('H')}catch(e){toast('No se pudo eliminar')}};A.append(x)}
-const R=$('#rel');R.textContent='';mods.filter(x=>x.id!==id&&x.edition===m.edition).slice(0,8).forEach(x=>R.append(mini(x)));
-if(!quiet){watchCm(id);show('D','Mods');history.replaceState(null,'','#'+id)}}
+const R=$('#rel');R.textContent='';mods.filter(x=>x.id!==id&&x.edition===m.edition).sort((a,b)=>(b.cat===m.cat)-(a.cat===m.cat)).slice(0,8).forEach(x=>R.append(mini(x)));
+const SW=mods.filter(x=>x.id!==id&&x.author===m.author).slice(0,8);$('#sameW').hidden=!SW.length;const S2=$('#same');S2.textContent='';SW.forEach(x=>S2.append(mini(x)));
+{$('#dMeta').title=new Date(m.created).toLocaleString('es');$('#dWarn').hidden=m.kind!=='app';$('#dWarn').textContent='⚠️ Instala apps solo de creadores en los que confíes y revisa los permisos que piden.';const rt=ratingOf(m),mine=me&&(m.stars||{})[me.uid]||0,SR=$('#stR');SR.textContent='';for(let i=1;i<=5;i++){const b=el('button',null,i<=mine?'★':'☆');b.style.cssText='background:none;border:0;font-size:26px;color:#ffd75e;padding:0 2px;cursor:pointer';b.setAttribute('aria-label',i+' estrellas');b.onclick=()=>rate(m,i);SR.append(b)}SR.append(el('span','meta',rt.n?' '+rt.avg.toFixed(1)+' ('+rt.n+')':' Sin calificaciones'))}
+if(!quiet){seen(id);countView(id);watchCm(id);show('D',m.kind==='app'?'App':'Mods');history.replaceState(null,'','#'+id)}}
 function shrink(f,mx=400){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>ko(new Error('La imagen no es válida'));im.src=URL.createObjectURL(f)})}
 $('#f').onsubmit=async e=>{e.preventDefault();if(!me)return login();
 const I=$('#img').files[0],S=$('#st'),u=$('#u').value.trim();
 if(!/^https:\/\//.test(u)){S.textContent='El enlace debe empezar por https://';return}
 if(isBan){S.textContent='Tu cuenta está suspendida.';return}
-if(!editId&&!isPrem&&!isMod&&mods.filter(m=>m.author===me.uid).length>=FREE_MODS){S.textContent='Llegaste al límite de '+FREE_MODS+' mods gratis. Hazte Premium 👑 para publicar sin límite.';upsell();return}
+if(!editId&&Date.now()-(+LS('imLastPub')||0)<30000){S.textContent='Espera '+Math.ceil((30000-(Date.now()-(+LS('imLastPub')||0)))/1000)+' s antes de publicar otro.';return}
+const dup=mods.find(m=>m.fileUrl===u&&m.id!==editId);if(dup&&!confirm('Ya existe "'+dup.name+'" con ese mismo enlace. ¿Publicar de todos modos?'))return;
+const yv=$('#yt').value.trim();if(yv&&!ytId(yv)){S.textContent='El video debe ser un enlace de YouTube.';return}
+const extra={tags:tagsOf($('#tg').value),video:yv,log:$('#lg').value.trim()};
 $('#sb').disabled=true;S.textContent='Publicando…';
-try{const iu=I?await shrink(I):null;
-if(editId){const d={name:$('#n').value.trim(),edition:$('#ed').value,version:$('#v').value.trim(),loader:$('#lo').value,desc:$('#d').value.trim(),fileUrl:u};if(iu)d.imageUrl=iu;await db.collection('mods').doc(editId).update(d)}
+try{const iu=I?await shrink(I):(!editId&&dupImg?dupImg:null);
+if(editId){const d={name:$('#n').value.trim(),edition:$('#ed').value,version:$('#v').value.trim(),loader:$('#lo').value,desc:$('#d').value.trim(),fileUrl:u,cat:$('#cat').value,...extra,updated:Date.now()};if(iu)d.imageUrl=iu;await db.collection('mods').doc(editId).update(d)}
 else await db.collection('mods').add({name:$('#n').value.trim(),edition:$('#ed').value,version:$('#v').value.trim(),loader:$('#lo').value,desc:$('#d').value.trim(),
-imageUrl:iu,fileUrl:u,author:me.uid,authorName:me.displayName||'Jugador',likes:[],created:Date.now()});
-S.textContent=editId?'Guardado.':'Publicado.';newMod();show('H')}catch(err){S.textContent='No se pudo publicar: '+err.message}
+imageUrl:iu,fileUrl:u,cat:$('#cat').value,kind:$('#kind').value,author:me.uid,authorName:me.displayName||'Jugador',likes:[],created:Date.now(),...extra});
+if(!editId)LS('imLastPub',Date.now());S.textContent=editId?'Guardado.':'Publicado.';LS('imDraft','');if(!editId)confetti();newMod();show('H')}catch(err){S.textContent='No se pudo publicar: '+err.message}
 $('#sb').disabled=false};
+
+/* ===== v2.5: funciones nuevas ===== */
+let dupImg=null,r4=LS('imR4')==='1';
+const viewedSet=new Set();
+function countView(id){if(viewedSet.has(id))return;viewedSet.add(id);const m=mods.find(x=>x.id===id);if(m&&me&&m.author===me.uid)return;db.collection('mods').doc(id).update({views:FV.increment(1)}).catch(()=>{})}
+function ytId(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m)\./,'');let i=null;if(h==='youtu.be')i=x.pathname.slice(1);else if(h==='youtube.com')i=x.searchParams.get('v')||(/^\/(shorts|embed)\/([\w-]{11})/.exec(x.pathname)||[])[2];return i&&/^[\w-]{11}$/.test(i)?i:null}catch(e){return null}}
+const tagsOf=v=>[...new Set(v.split(',').map(x=>x.trim().toLowerCase().replace(/^#/,'').slice(0,20)).filter(Boolean))].slice(0,5);
+const isVer=uid=>!!(profiles[uid]||{}).verified;
+const dls=()=>{try{return JSON.parse(LS('imDl')||'[]')}catch(e){return[]}};
+function addDl(id){LS('imDl',JSON.stringify([id,...dls().filter(x=>x!==id)].slice(0,20)))}
+function rowFill(w,r,l){$(w).hidden=!l.length;const R=$(r);R.textContent='';l.slice(0,8).forEach(m=>R.append(mini(m)))}
+function homeRows(){const k=m=>(m.kind||'mod')===kd;
+rowFill('#dlW','#dlR',dls().map(i=>mods.find(m=>m.id===i)).filter(m=>m&&k(m)));
+rowFill('#trW','#trR',mods.filter(m=>k(m)&&ratingOf(m).n).sort((a,b)=>ratingOf(b).avg-ratingOf(a).avg||ratingOf(b).n-ratingOf(a).n));
+rowFill('#wkW','#wkR',mods.filter(m=>k(m)&&Date.now()-m.created<7*864e5))}
+function extraDetail(m){const T=$('#dTags');T.textContent='';(m.tags||[]).forEach(t=>{const b=el('button','ghost','#'+t);b.onclick=()=>{$('#q').value=t;lim=12;show('H');render()};T.append(b)});
+const G=$('#dLog');G.textContent='';G.hidden=!m.log;if(m.log)G.append(el('b',null,'📝 Novedades'),el('br'),document.createTextNode(m.log));
+const bt=$('#dDl button');if(bt)bt.textContent=dls().includes(m.id)?'Descargar de nuevo ✓':'Descargar'}
+function extraActs(m,A){const y=ytId(m.video||'');if(y){const yb=el('button','ghost','▶️ Ver video');yb.onclick=()=>window.open('https://www.youtube.com/watch?v='+y,'_blank','noopener');A.append(yb)}
+if(me&&m.author===me.uid){const dp=el('button','ghost','📄 Duplicar');dp.onclick=()=>startDup(m);A.append(dp)}
+if(!me||m.author!==me.uid){const bk=el('button','ghost','💔 Enlace roto');bk.onclick=async()=>{if(!me)return login();if(LS('imBk'+m.id))return toast('Ya avisaste de este enlace');if(!confirm('¿El enlace de descarga no funciona?'))return;try{await db.collection('reports').add({mod:m.id,modName:m.name,by:me.uid,reason:'💔 Enlace roto',created:Date.now()});LS('imBk'+m.id,1);toast('Gracias, avisamos a los moderadores')}catch(e){toast('No se pudo enviar')}};A.append(bk)}}
+function startDup(m){newMod();$('#kind').value=m.kind||'mod';pubKind();$('#n').value=m.name;$('#ed').value=m.edition;$('#v').value=m.version;$('#lo').value=m.loader;$('#cat').value=m.cat||'Otros';$('#d').value=m.desc;$('#dc').textContent=m.desc.length+'/800';$('#tg').value=(m.tags||[]).join(', ');$('#yt').value=m.video||'';$('#u').value='';$('#lg').value='';dupImg=m.imageUrl||null;$('#img').required=!dupImg;show('P','Nueva versión');toast('Cambia la versión y pega el nuevo enlace')}
+function setR4(o){r4=o;$('#r4').classList.toggle('on',o);LS('imR4',o?1:0);lim=12;render()}
+$('#r4').onclick=()=>setR4(!r4);$('#r4').classList.toggle('on',r4);
+$('#clr').addEventListener('click',()=>{if(r4)setR4(false)});
 </script></body></html>
