@@ -2408,6 +2408,545 @@ TIPS.push(
   'Vídeo corporación: panel staff o escribe C-O-R-P (solo mods).'
 );
 
+/* ===== v3.8: Utilidades extra ===== */
+// --- Mods instalados (local) ---
+const inst=()=>jp('imInst','[]'),saveInst=a=>LS('imInst',JSON.stringify(a));
+function toggleInst(id){let a=inst();a=a.includes(id)?a.filter(x=>x!==id):[id,...a];saveInst(a);return a.includes(id)}
+function openInst(){
+  const S=sheet('✅ Mods instalados'),c=S.c,a=inst();
+  const list=a.map(id=>mods.find(m=>m.id===id)).filter(Boolean);
+  if(!list.length){c.append(el('p','meta','Aún no marcaste ninguno. Usa “Marcar instalado” en el detalle de un mod.'));return}
+  c.append(el('p','meta',list.length+' mod(s) · RAM sugerida: '+ramFor(list.length)+' GB'));
+  list.forEach(m=>{const r=el('div','drow');const t=el('div',null,m.name+' · '+(m.loader||'')+' '+(m.version||''));const o=el('button','ghost','Abrir');o.onclick=()=>{S.close();open(m.id);show('D')};const x=el('button','ghost','✕');x.onclick=()=>{saveInst(inst().filter(i=>i!==m.id));S.close();openInst()};r.append(t,o,x);c.append(r)});
+  const cp=el('button','ghost','📋 Copiar lista');cp.style.marginTop='10px';
+  cp.onclick=()=>navigator.clipboard.writeText(list.map(m=>'• '+m.name+' ('+(m.loader||'')+' '+(m.version||'')+')').join('\n')).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'));
+  c.append(cp);
+}
+// --- RAM recomendada ---
+function ramFor(n){return n<=10?2:n<=40?4:n<=100?6:n<=200?8:12}
+function openRam(){
+  const S=sheet('🧠 RAM recomendada'),c=S.c;
+  const i=el('input');i.type='number';i.min=0;i.placeholder='Cantidad de mods';i.value=inst().length||'';
+  const out=el('p',null,'');out.style.cssText='font-size:18px;font-weight:700;color:var(--gr2)';
+  const upd=()=>{const n=+i.value;out.textContent=n>=0&&i.value!==''?'Asigna ~'+ramFor(n)+' GB de RAM':'Escribe un número'};
+  i.oninput=upd;upd();
+  c.append(i,out,el('p','meta','Guía: 1–10 mods → 2 GB · 11–40 → 4 GB · 41–100 → 6 GB · 101–200 → 8 GB · +200 → 12 GB. Shaders y packs de texturas pesados pueden pedir más. No asignes más de la mitad de tu RAM total.'));
+}
+// --- Conversor de coordenadas ---
+function openCoords(){
+  const S=sheet('🧭 Coordenadas Overworld ↔ Nether'),c=S.c;
+  const mk=p=>{const e=el('input');e.type='number';e.placeholder=p;e.style.marginBottom='6px';return e};
+  const x=mk('X'),z=mk('Z'),out=el('p',null,'');out.style.cssText='font-weight:700;color:var(--gr2);white-space:pre-line';
+  const sel=el('select');[['o2n','Overworld → Nether (÷8)'],['n2o','Nether → Overworld (×8)']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;sel.append(o)});
+  const upd=()=>{if(x.value===''||z.value===''){out.textContent='';return}const f=sel.value==='o2n'?1/8:8;out.textContent='X: '+Math.floor(x.value*f)+'\nZ: '+Math.floor(z.value*f)};
+  [x,z,sel].forEach(e=>{e.oninput=upd;e.onchange=upd});
+  c.append(sel,x,z,out);
+}
+// --- Calculadora de stacks ---
+function openStacks(){
+  const S=sheet('📦 Calculadora de stacks'),c=S.c;
+  const n=el('input');n.type='number';n.min=0;n.placeholder='Cantidad de ítems';
+  const s=el('select');[[64,'Stack de 64'],[16,'Stack de 16 (huevos, carteles…)'],[1,'No apilable']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;s.append(o)});
+  const out=el('p',null,'');out.style.cssText='font-weight:700;color:var(--gr2);white-space:pre-line';
+  const upd=()=>{const q=Math.floor(+n.value),sz=+s.value;if(!(q>=0)||n.value===''){out.textContent='';return}const st=Math.floor(q/sz),r=q%sz;out.textContent=st+' stack(s) + '+r+' suelto(s)\n'+(Math.ceil(q/sz)/27).toFixed(2)+' shulker box(es)\n'+(Math.ceil(q/sz)/27/2).toFixed(2)+' cofre(s) doble(s)'};
+  n.oninput=upd;s.onchange=upd;c.append(n,s,out);
+}
+// --- Solución de problemas ---
+function openFix(){
+  modal('🛠️ Problemas comunes','El juego se cierra al abrir:\n• Revisa que el mod coincida con tu versión de MC y tu loader.\n• Falta una dependencia (Fabric API, Architectury…).\n\nMods duplicados o en conflicto:\n• Quita versiones repetidas de la carpeta mods.\n\nPoco rendimiento:\n• Instala Sodium/Embeddium u OptiFine según loader.\n• Sube la RAM (🧠 en el menú).\n\nBedrock:\n• Los .mcpack/.mcaddon se abren con Minecraft; activa “Experimentos” si el pack lo pide.\n\nSeguridad:\n• Descarga solo de autores de confianza y analiza el archivo antes de abrirlo.','Entendido');
+}
+// --- Ficha para Discord ---
+function discordCard(m){
+  const u=location.origin+location.pathname+'#'+m.id;
+  return '**'+m.name+'**\n'+(m.kind==='app'?'App':(m.edition==='java'?'Java':'Bedrock'))+' · '+(m.loader||'')+' · '+(m.version||'')+'\n'+(m.cat?'🏷️ '+m.cat+'\n':'')+'⬇ '+(m.downloads||0)+' · 👁 '+(m.views||0)+'\n'+u;
+}
+// --- Botones extra en el detalle ---
+const _open38=open;
+open=function(id,quiet){
+  _open38(id,quiet);
+  const m=mods.find(x=>x.id===id);if(!m)return;
+  const A=$('#dActs');if(!A||A.querySelector('[data-v38]'))return;
+  const ib=el('button','ghost',inst().includes(m.id)?'✅ Instalado':'⬜ Marcar instalado');ib.dataset.v38=1;
+  ib.onclick=()=>{ib.textContent=toggleInst(m.id)?'✅ Instalado':'⬜ Marcar instalado';toast('Guardado en este dispositivo')};
+  const dc=el('button','ghost','🟣 Ficha Discord');dc.dataset.v38=1;
+  dc.onclick=()=>navigator.clipboard.writeText(discordCard(m)).then(()=>toast('Ficha copiada'),()=>toast('No se pudo copiar'));
+  A.append(ib,dc);
+};
+// --- Menú ---
+const _openMenu38=openMenu;
+openMenu=function(){
+  _openMenu38();
+  setTimeout(()=>{
+    const P=document.querySelector('.mnP');if(!P)return;
+    if([...P.querySelectorAll('h3')].some(h=>h.textContent.includes('v3.8')))return;
+    const h=el('h3',null,'v3.8 UTILIDADES');h.style.cssText='font-size:13px;margin:16px 0 4px;color:var(--gr2)';P.append(h);
+    const item=(t,fn)=>{const b=el('button','mn-row',t);b.onclick=()=>{document.querySelector('.mnP')?.parentElement?.remove();fn()};P.append(b)};
+    item('✅ Mods instalados ('+inst().length+')',openInst);
+    item('🧠 RAM recomendada',openRam);
+    item('🧭 Conversor Nether',openCoords);
+    item('📦 Calculadora de stacks',openStacks);
+    item('🛠️ Problemas comunes',openFix);
+  },120);
+};
+TIPS.push('Marca ✅ los mods que ya instalaste para llevar tu lista.','Calcula la RAM ideal según tu número de mods desde el menú 🧠.','Copia una ficha lista para Discord con 🟣 en el detalle.');
+
+// ===== Reglas ampliadas =====
+const RULES_TXT=
+'📤 PUBLICAR\n'+
+'1. Publica solo mods tuyos o con permiso expreso del autor.\n'+
+'2. Indica siempre autor original, loader, versión de Minecraft y edición correcta (Java/Bedrock).\n'+
+'3. El nombre, la imagen y la descripción deben reflejar lo que realmente contiene el mod.\n'+
+'4. No subas duplicados ni republiques un mod ya existente sin aportar cambios.\n'+
+'5. La imagen de portada debe ser tuya o libre de derechos y apta para todos los públicos.\n\n'+
+'🔗 ENLACES Y ARCHIVOS\n'+
+'6. Solo enlaces https:// directos a sitios fiables (CurseForge, Modrinth, GitHub, Mediafire…).\n'+
+'7. Prohibidos los acortadores sospechosos, los enlaces con publicidad engañosa y los que exijan encuestas o instalar otros programas.\n'+
+'8. Nada de malware, stealers, mineros, ofuscación ni archivos que pidan datos personales.\n'+
+'9. Mantén el enlace vivo: si deja de funcionar, actualízalo o retira el mod.\n\n'+
+'💬 COMUNIDAD\n'+
+'10. Respeta a todos: sin insultos, acoso, discriminación ni amenazas.\n'+
+'11. Sin spam, autopromoción excesiva, cadenas ni publicidad de otros servicios.\n'+
+'12. No compartas datos personales tuyos ni de otros (direcciones, contraseñas, cuentas).\n'+
+'13. Las reseñas y valoraciones deben ser honestas; prohibido manipularlas con cuentas falsas.\n'+
+'14. Un usuario, una cuenta: no crees cuentas alternativas para evadir sanciones.\n\n'+
+'🚩 REPORTES Y SANCIONES\n'+
+'15. Usa 🚩 solo para contenido que incumpla las reglas; los reportes falsos pueden sancionarse.\n'+
+'16. Los moderadores pueden editar, suspender o borrar contenido que incumpla estas reglas.\n'+
+'17. Sanciones posibles: aviso, silencio temporal, suspensión del mod y baneo de la cuenta.\n'+
+'18. Si crees que una decisión fue un error, explica tu caso con respeto al staff.\n\n'+
+'⚖️ LEGAL\n'+
+'19. Infinity Mods no está afiliado con Mojang ni Microsoft.\n'+
+'20. Cada mod pertenece a su autor; descargas y usas todo bajo tu propia responsabilidad.';
+function showRules(){modal('Reglas de la comunidad 📜',RULES_TXT,'Entendido',()=>LS('imRulesOk','1'))}
+(function(){const r=$('#rl');if(r)r.onclick=e=>{e.preventDefault();showRules()}})();
+// Aviso de reglas la primera vez que se entra a publicar
+(function(){
+  const pb=document.querySelector('.bn [data-go="P"]');
+  if(pb)pb.addEventListener('click',()=>{if(LS('imRulesOk'))return;setTimeout(showRules,300)});
+})();
+TIPS.push('Lee las 20 reglas completas en el menú 📜 antes de publicar.');
+
+/* ===== v3.9: Más utilidades ===== */
+const cpy=(t,msg)=>navigator.clipboard.writeText(t).then(()=>toast(msg||'Copiado'),()=>toast('No se pudo copiar'));
+
+// --- Generador de comandos ---
+const CMDS={
+ give:{n:'🎁 /give (dar ítem)',f:[['Jugador','@p'],['Ítem (id)','diamond_sword'],['Cantidad',1,'number']],mk:(v,j)=>'/give '+v[0]+' '+(j?'minecraft:':'')+v[1].replace(/^minecraft:/,'')+' '+v[2]},
+ tp:{n:'🧭 /tp (teletransporte)',f:[['Jugador','@p'],['X',0,'number'],['Y',64,'number'],['Z',0,'number']],mk:v=>'/tp '+v.join(' ')},
+ gm:{n:'🎮 /gamemode',f:[['Modo','survival','select',['survival','creative','adventure','spectator']],['Jugador','@s']],mk:v=>'/gamemode '+v[0]+' '+v[1]},
+ time:{n:'🕒 /time set',f:[['Hora','day','select',['day','noon','night','midnight']]],mk:v=>'/time set '+v[0]},
+ weather:{n:'🌦️ /weather',f:[['Clima','clear','select',['clear','rain','thunder']]],mk:v=>'/weather '+v[0]},
+ effect:{n:'✨ /effect',f:[['Jugador','@p'],['Efecto','speed'],['Segundos',60,'number'],['Nivel',1,'number']],mk:(v,j)=>j?'/effect give '+v[0]+' minecraft:'+v[1].replace(/^minecraft:/,'')+' '+v[2]+' '+v[3]:'/effect '+v[0]+' '+v[1]+' '+v[2]+' '+v[3]},
+ ench:{n:'📘 /enchant',f:[['Jugador','@p'],['Encantamiento','sharpness'],['Nivel',5,'number']],mk:v=>'/enchant '+v[0]+' '+v[1]+' '+v[2]},
+ summon:{n:'🐾 /summon',f:[['Entidad','zombie']],mk:(v,j)=>'/summon '+(j?'minecraft:':'')+v[0].replace(/^minecraft:/,'')+' ~ ~ ~'},
+ xp:{n:'⭐ /xp',f:[['Jugador','@p'],['Niveles',30,'number']],mk:(v,j)=>j?'/xp add '+v[0]+' '+v[1]+' levels':'/xp '+v[1]+'L '+v[0]},
+ rule:{n:'📜 /gamerule',f:[['Regla','keepInventory','select',['keepInventory','doDaylightCycle','doMobSpawning','mobGriefing','doFireTick','showCoordinates']],['Valor','true','select',['true','false']]],mk:v=>'/gamerule '+v[0]+' '+v[1]}
+};
+function openCmds(){
+  const S=sheet('⌨️ Generador de comandos'),c=S.c;
+  const ed=el('select');[['j','Java'],['b','Bedrock']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;ed.append(o)});
+  const sel=el('select');Object.entries(CMDS).forEach(([k,d])=>{const o=el('option',null,d.n);o.value=k;sel.append(o)});
+  sel.style.marginTop=ed.style.marginTop='6px';
+  const box=el('div'),out=el('p',null,'');out.style.cssText='font-family:monospace;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;overflow-wrap:anywhere;color:var(--gr2);margin:10px 0 6px';
+  const cb=el('button','btn','📋 Copiar comando');let ins=[];
+  const upd=()=>{const d=CMDS[sel.value];out.textContent=d.mk(ins.map(i=>i.value),ed.value==='j')};
+  const draw=()=>{box.textContent='';ins=[];CMDS[sel.value].f.forEach(([l,dv,t,o])=>{const lb=el('label',null,l);let i;if(t==='select'){i=el('select');o.forEach(x=>{const op=el('option',null,x);op.value=x;i.append(op)});i.value=dv}else{i=el('input');i.type=t||'text';i.value=dv}i.oninput=i.onchange=upd;ins.push(i);box.append(lb,i)});upd()};
+  sel.onchange=draw;ed.onchange=upd;cb.onclick=()=>cpy(out.textContent,'Comando copiado');
+  c.append(ed,sel,box,out,cb);draw();
+}
+
+// --- Temporizador / cronómetro global ---
+let tmEnd=0,tmInt=null,tmLabel='';
+function alarm(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.08;o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.15)});setTimeout(()=>ctx.close(),1200)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function tmFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tmStart(mins,label){clearInterval(tmInt);tmEnd=Date.now()+mins*60000;tmLabel=label||'Temporizador';
+  tmInt=setInterval(()=>{const left=tmEnd-Date.now();const d=document.getElementById('tmD');if(d&&document.body.contains(d))d.textContent=tmFmt(left);if(left<=0){clearInterval(tmInt);tmEnd=0;alarm();toast('⏰ '+tmLabel+' terminado');if(d)d.textContent='00:00'}},500)}
+function openTimer(){
+  const S=sheet('⏱️ Temporizador'),c=S.c;
+  const d=el('p',null,tmEnd?tmFmt(tmEnd-Date.now()):'00:00');d.id='tmD';d.style.cssText='font:700 40px Silkscreen,monospace;text-align:center;color:var(--gr2);margin:8px 0';
+  const pr=el('div','chips');
+  [['☀️ Día MC',20],['🍅 25 min',25],['🔥 Horno 10',10],['🌱 Cultivo 5',5],['⚡ 1 min',1]].forEach(([t,m])=>{const b=el('button','ghost',t);b.onclick=()=>{tmStart(m,t);toast('Iniciado: '+t)};pr.append(b)});
+  const i=el('input');i.type='number';i.min=1;i.placeholder='Minutos personalizados';i.style.margin='8px 0';
+  const go=el('button','btn','▶ Iniciar'),st=el('button','ghost','⏹ Detener');st.style.cssText='width:100%;margin-top:8px';
+  go.onclick=()=>{const m=+i.value;if(!(m>0))return toast('Escribe los minutos');tmStart(m,m+' min')};
+  st.onclick=()=>{clearInterval(tmInt);tmEnd=0;d.textContent='00:00';toast('Detenido')};
+  c.append(d,pr,i,go,st);
+}
+
+// --- Códigos de color/formato ---
+function openColors(){
+  const S=sheet('🎨 Códigos de color §'),c=S.c;
+  c.append(el('p','meta','Toca un código para copiarlo. En Java se escribe con § (o & en muchos plugins).'));
+  const C=[['0','Negro','#000000'],['1','Azul oscuro','#0000AA'],['2','Verde oscuro','#00AA00'],['3','Aguamarina oscuro','#00AAAA'],['4','Rojo oscuro','#AA0000'],['5','Morado oscuro','#AA00AA'],['6','Oro','#FFAA00'],['7','Gris','#AAAAAA'],['8','Gris oscuro','#555555'],['9','Azul','#5555FF'],['a','Verde','#55FF55'],['b','Aguamarina','#55FFFF'],['c','Rojo','#FF5555'],['d','Rosa','#FF55FF'],['e','Amarillo','#FFFF55'],['f','Blanco','#FFFFFF']];
+  C.forEach(([k,n,h])=>{const r=el('button','mn-row');const sw=el('span');sw.style.cssText='display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--ln);vertical-align:middle;margin-right:8px;background:'+h;const t=el('span',null,'');t.append(sw,document.createTextNode('§'+k+' · '+n));r.append(t);r.onclick=()=>cpy('§'+k,'Copiado §'+k);c.append(r)});
+  [['l','Negrita'],['o','Cursiva'],['n','Subrayado'],['m','Tachado'],['k','Aleatorio'],['r','Restablecer']].forEach(([k,n])=>{const r=el('button','mn-row','§'+k+' · '+n);r.onclick=()=>cpy('§'+k,'Copiado §'+k);c.append(r)});
+}
+
+// --- Guías ---
+function openGuide(){
+  modal('📖 Cómo instalar mods','JAVA · FABRIC\n1. Instala Fabric Loader (misma versión de MC).\n2. Descarga Fabric API.\n3. Copia los .jar a la carpeta mods (Win+R → %appdata%\\.minecraft\\mods).\n4. Abre el perfil Fabric en el launcher.\n\nJAVA · FORGE / NEOFORGE\n1. Instala el loader con el instalador oficial.\n2. Copia los .jar a la carpeta mods.\n3. Abre el perfil Forge/NeoForge.\n\nBEDROCK\n1. Descarga el .mcpack o .mcaddon.\n2. Ábrelo: Minecraft lo importa solo.\n3. Activa el pack en tu mundo (Packs de comportamiento y recursos).\n\nSIEMPRE\n• Misma versión de MC y mismo loader.\n• Instala las dependencias que pida el mod.\n• Haz copia de tu mundo antes de probar.','Entendido');
+}
+function openGloss(){
+  modal('📚 Glosario','Loader: programa que permite cargar mods (Fabric, Forge, NeoForge).\nDependencia: otro mod que necesita para funcionar (ej. Fabric API).\nAdd-on: mod para Bedrock (.mcaddon).\nShader: efectos de luz y sombras.\nResource pack: cambia texturas y sonidos.\nData pack: cambia reglas y contenido con comandos/JSON.\nModpack: colección de mods lista para instalar.\nSemilla (seed): código que genera un mundo.\nClient / Server: el mod va en tu juego, en el servidor, o en ambos.\nJAR: archivo de un mod de Java.','Cerrar');
+}
+function openSuggest(){
+  const S=sheet('💡 Sugerencia o error'),c=S.c;
+  const t=el('select');['Sugerencia','Error / bug','Enlace roto','Otro'].forEach(x=>t.append(el('option',null,x)));
+  const d=el('textarea');d.rows=4;d.maxLength=500;d.placeholder='Cuéntanos qué pasó o qué te gustaría';d.style.marginTop='8px';
+  const b=el('button','btn','📋 Copiar para enviar');b.style.marginTop='8px';
+  b.onclick=()=>{if(!d.value.trim())return toast('Escribe algo primero');cpy('['+t.value+'] Infinity Mods\n'+d.value.trim()+'\n\nNavegador: '+navigator.userAgent.slice(0,90)+'\nPágina: '+location.href,'Copiado: pégalo donde reportas')};
+  c.append(t,d,b);
+}
+function randomSeed(){const n=BigInt(Math.floor(Math.random()*2**31))*BigInt(Math.floor(Math.random()*2**31))*(Math.random()<.5?-1n:1n);cpy(String(n),'Semilla copiada: '+n)}
+
+// --- Caja de herramientas ---
+function openToolbox(){
+  const S=sheet('🧰 Caja de herramientas'),c=S.c;
+  const f=el('input');f.placeholder='🔎 Buscar herramienta…';f.setAttribute('aria-label','Buscar herramienta');
+  const L=el('div');L.style.marginTop='8px';
+  const ALL=[['⌨️ Generador de comandos',openCmds],['⏱️ Temporizador',openTimer],['🧠 RAM recomendada',openRam],['🧭 Conversor Nether',openCoords],['📦 Calculadora de stacks',openStacks],['🎨 Códigos de color §',openColors],['🌱 Semilla aleatoria',randomSeed],['✅ Mods instalados',openInst],['📖 Cómo instalar mods',openGuide],['🛠️ Problemas comunes',openFix],['📚 Glosario',openGloss],['💡 Sugerencia o error',openSuggest]].concat(typeof EXTRA_TOOLS!=='undefined'?EXTRA_TOOLS:[]);
+  const draw=q=>{L.textContent='';const r=ALL.filter(([t])=>t.toLowerCase().includes(q.trim().toLowerCase()));if(!r.length)L.append(el('p','meta','Sin resultados'));r.forEach(([t,fn])=>{const bt=el('button','mn-row',t);bt.onclick=()=>{S.close();fn()};L.append(bt)})};
+  f.oninput=()=>draw(f.value);c.append(f,L);draw('');
+}
+const _openMenu39=openMenu;
+openMenu=function(){
+  _openMenu39();
+  setTimeout(()=>{
+    const P=document.querySelector('.mnP');if(!P)return;
+    if([...P.querySelectorAll('h3')].some(h=>h.textContent.includes('v3.9')))return;
+    const h=el('h3',null,'v3.9 HERRAMIENTAS');h.style.cssText='font-size:13px;margin:16px 0 4px;color:var(--gr2)';P.append(h);
+    const item=(t,fn)=>{const b=el('button','mn-row',t);b.onclick=()=>{document.querySelector('.mnP')?.parentElement?.remove();fn()};P.append(b)};
+    item('🧰 Caja de herramientas',openToolbox);
+    item('⌨️ Generador de comandos',openCmds);
+    item('⏱️ Temporizador'+(tmEnd?' ('+tmFmt(tmEnd-Date.now())+')':''),openTimer);
+    item('🎨 Códigos de color §',openColors);
+    item('🌱 Semilla aleatoria',randomSeed);
+    item('📖 Cómo instalar mods',openGuide);
+    item('📚 Glosario',openGloss);
+    item('💡 Sugerencia o error',openSuggest);
+  },150);
+};
+(function(){
+  const tools=$('.tools');if(tools&&!$('#tbB')){const b=el('button','ghost','🧰');b.id='tbB';b.title='Caja de herramientas';b.setAttribute('aria-label','Caja de herramientas');b.onclick=openToolbox;tools.append(b)}
+  addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();show('H');const i=$('#q');if(i){i.focus();i.select()}return}
+    if(e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='b')openToolbox();
+  });
+})();
+TIPS.push('Abre la 🧰 Caja de herramientas con el botón o la tecla B.','Genera comandos de Minecraft sin memorizarlos desde ⌨️.','Pon un ⏱️ temporizador para tus granjas y hornos.','Ctrl+K enfoca el buscador desde cualquier pantalla.');
+
+/* ===== v4.0: Banners y detalles de interfaz ===== */
+(function(){
+  const st=document.createElement('style');
+  st.textContent=`
+  #bnr{position:relative;margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--ln);background:var(--sf);touch-action:pan-y}
+  #bnr[hidden]{display:none}
+  #bnr .bt{display:flex;transition:transform .45s ease}
+  #bnr .bs{flex:0 0 100%;position:relative;min-height:150px;display:flex;align-items:flex-end;cursor:pointer;color:#fff;text-align:left;border:0;border-radius:0;padding:0;background:linear-gradient(135deg,#1d4a24,#0f2a14)}
+  #bnr .bs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #bnr .bs::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.05) 70%);z-index:1}
+  #bnr .bc{position:relative;z-index:2;padding:12px 14px 26px;width:100%}
+  #bnr .bk{display:inline-block;background:var(--gr2);color:#04210a;font-size:11px;font-weight:700;padding:1px 8px;border-radius:9px;margin-bottom:4px}
+  #bnr .bh{font:16px Silkscreen,monospace;margin:0;text-shadow:0 1px 3px #000}
+  #bnr .bm{font-size:12px;opacity:.9;margin:2px 0 0;text-shadow:0 1px 3px #000}
+  #bnr .bd{position:absolute;left:0;right:0;bottom:8px;z-index:3;display:flex;justify-content:center;gap:6px}
+  #bnr .bd i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:all .2s}
+  #bnr .bd i.on{background:var(--gr2);width:20px;border-radius:5px}
+  #bnr .bx{position:absolute;top:6px;right:6px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:14px;line-height:1}
+  #bnr .bn2{position:absolute;top:50%;transform:translateY(-50%);z-index:3;background:rgba(0,0,0,.45);color:#fff;border:0;width:30px;height:44px;font-size:18px;display:none}
+  #bnr .bn2.l{left:0;border-radius:0 8px 8px 0}#bnr .bn2.r{right:0;border-radius:8px 0 0 8px}
+  @media(hover:hover){#bnr:hover .bn2{display:block}}
+  #sp{position:fixed;top:0;left:0;height:3px;width:0;z-index:7;background:linear-gradient(90deg,var(--gr),var(--gr2));pointer-events:none}
+  #bnr .bs.hl::before{background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,.05))}`;
+  document.head.append(st);
+
+  // barra de progreso de scroll
+  const sp=el('div');sp.id='sp';document.body.append(sp);
+  addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;sp.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
+
+  // contenedor del carrusel
+  const hero=document.querySelector('#vH .hero');if(!hero)return;
+  const B=el('div');B.id='bnr';B.hidden=true;B.setAttribute('role','region');B.setAttribute('aria-roledescription','carrusel');B.setAttribute('aria-label','Creadores destacados');
+  hero.parentNode.insertBefore(B,hero);
+
+  let slides=[],idx=0,sig='',timer=null,startX=null;
+  const today=()=>new Date().toISOString().slice(0,10);
+  const off=()=>LS('imBnrOff')===today();
+  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('rm');
+  function build(){
+    const L=(typeof mods!=='undefined'?mods:[]).filter(m=>!m.suspended);
+    const by={};L.forEach(m=>{(by[m.author]=by[m.author]||[]).push(m)});
+    const out=[];
+    const people=Object.keys(by).filter(u=>profiles[u]&&!(typeof blocked==='function'&&blocked().includes(u))).map(u=>{
+      const p=profiles[u],ms=by[u];let f=0;try{f=badges(u,document.createElement('div')).f||0}catch(e){}
+      return{u,p,n:ms.length,dl:ms.reduce((t,m)=>t+(m.downloads||0),0),f};
+    }).sort((x,y)=>(!!y.p.banner-!!x.p.banner)||(y.dl-x.dl)).slice(0,6);
+    people.forEach(({u,p,n,dl,f})=>{
+      out.push({k:'👤 Creador'+(p.verified?' ✅':''),key:u+'|'+(p.banner?p.banner.length:0)+'|'+(p.color||'')+'|'+(p.name||'')+'|'+n,img:p.banner||'',color:p.color,avatar:p.avatar,
+        t:p.name||'Creador',m:(p.bio?p.bio.slice(0,70)+(p.bio.length>70?'…':'')+' · ':'')+n+' mods · ⬇ '+dl+(f?' · '+f+' seguidores':''),go:()=>author(u)});
+    });
+    if(me&&!(profiles[me.uid]||{}).banner)out.push({k:'🖼️ Tu perfil',key:'cta',t:'Pon tu propio banner',m:'Súbelo desde tu perfil y aparecerá aquí',hl:1,go:()=>openProfile()});
+    return out;
+  }
+  function paint(){
+    B.textContent='';
+    const tr=el('div','bt');
+    slides.forEach((s,i)=>{
+      const b=el('button','bs'+(s.hl?' hl':''));b.setAttribute('aria-label',s.k+': '+s.t);
+      if(s.color&&!s.img)b.style.background='linear-gradient(135deg,'+s.color+',#0f2a14)';
+      if(s.img){const im=el('img');im.alt='';im.loading='lazy';im.src=s.img;b.append(im)}
+      const c=el('div','bc');
+      if(s.avatar){const av=el('img','av');av.alt='';av.src=s.avatar;av.style.cssText='width:44px;height:44px;border:2px solid #fff;float:left;margin:0 10px 0 0;position:static';c.append(av)}
+      c.append(el('span','bk',s.k),el('p','bh',s.t),el('p','bm',s.m));b.append(c);
+      b.onclick=()=>{if(moved)return;s.go&&s.go()};tr.append(b);
+    });
+    const dots=el('div','bd');slides.forEach((_,i)=>{const d=el('i');d.onclick=e=>{e.stopPropagation();go(i)};dots.append(d)});
+    const x=el('button','bx','✕');x.setAttribute('aria-label','Ocultar banners por hoy');x.onclick=e=>{e.stopPropagation();LS('imBnrOff',today());B.hidden=true;toast('Banners ocultos por hoy')};
+    const l=el('button','bn2 l','‹'),r=el('button','bn2 r','›');l.setAttribute('aria-label','Anterior');r.setAttribute('aria-label','Siguiente');
+    l.onclick=e=>{e.stopPropagation();go(idx-1)};r.onclick=e=>{e.stopPropagation();go(idx+1)};
+    B.append(tr,dots,x,l,r);go(idx,true);
+  }
+  function go(i,noReset){
+    if(!slides.length)return;idx=(i+slides.length)%slides.length;
+    const tr=B.querySelector('.bt');if(tr)tr.style.transform='translateX(-'+idx*100+'%)';
+    B.querySelectorAll('.bd i').forEach((d,j)=>d.classList.toggle('on',j===idx));
+    if(!noReset)restart();
+  }
+  function restart(){clearInterval(timer);if(reduce()||slides.length<2)return;timer=setInterval(()=>{if(document.hidden||$('#vH').hidden)return;go(idx+1,true)},5500)}
+  let moved=false;
+  B.addEventListener('pointerdown',e=>{startX=e.clientX;moved=false;clearInterval(timer)});
+  B.addEventListener('pointerup',e=>{if(startX==null)return;const dx=e.clientX-startX;startX=null;if(Math.abs(dx)>40){moved=true;go(idx+(dx<0?1:-1));setTimeout(()=>moved=false,50)}else restart()});
+  B.addEventListener('pointercancel',()=>{startX=null;restart()});
+  B.addEventListener('mouseenter',()=>clearInterval(timer));B.addEventListener('mouseleave',restart);
+  function refresh(){
+    if(off()){B.hidden=true;return}
+    const n=build(),sg=n.map(s=>s.key).join('|');
+    if(sg===sig){return}
+    sig=sg;slides=n;if(idx>=slides.length)idx=0;B.hidden=!slides.length;paint();restart();
+  }
+  const _r40=render;
+  render=function(){_r40.apply(this,arguments);try{refresh()}catch(e){}};
+  try{refresh()}catch(e){}
+})();
+TIPS.push('Los banners del inicio muestran creadores; sube el tuyo desde Perfil → Banner.');
+
+/* ===== v4.1: Banner de perfil (imagen) ===== */
+let _bnBusy=false;
+function bannerFit(f,w=900,h=300){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,w,h);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>ko(new Error('La imagen no es válida'));im.src=URL.createObjectURL(f)})}
+function paintBanner(elm,p){if(!elm)return;elm.style.background=(p&&p.color)||COLS[0];if(p&&p.banner){elm.style.backgroundImage='url('+p.banner+')';elm.style.backgroundSize='cover';elm.style.backgroundPosition='center'}}
+(function(){
+  const cols=$('#cols');if(!cols||$('#bnF'))return;
+  const lb=el('label',null,'Banner del perfil (imagen, se recorta 3:1)');
+  const f=el('input');f.type='file';f.accept='image/*';f.hidden=true;f.id='bnF';
+  const up=el('button','ghost','🖼️ Subir banner'),rm=el('button','ghost','🗑️ Quitar');
+  const row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:6px';row.append(up,rm);
+  const msg=el('p','meta','');
+  cols.after(lb,f,row,msg);
+  const save=async v=>{
+    if(!me||_bnBusy)return;_bnBusy=true;msg.textContent='Guardando…';
+    try{await db.collection('users').doc(me.uid).set({banner:v},{merge:true});(profiles[me.uid]=profiles[me.uid]||{}).banner=v;paintBanner($('#uBan'),profiles[me.uid]);msg.textContent=v?'Banner guardado ✅':'Banner quitado';render()}
+    catch(e){msg.textContent='No se pudo guardar: '+e.message}
+    _bnBusy=false;
+  };
+  up.onclick=()=>f.click();
+  f.onchange=async()=>{const file=f.files[0];f.value='';if(!file)return;if(!/^image\//.test(file.type))return toast('Elige una imagen');try{await save(await bannerFit(file))}catch(e){msg.textContent=e.message}};
+  rm.onclick=()=>save('');
+})();
+const _openProfile41=openProfile;
+openProfile=function(){_openProfile41.apply(this,arguments);try{paintBanner($('#uBan'),profiles[me.uid])}catch(e){}};
+const _author41=author;
+author=function(uid){_author41.apply(this,arguments);try{paintBanner($('#xBan'),profiles[uid])}catch(e){}};
+
+const _cols41=cols;
+cols=function(){_cols41.apply(this,arguments);try{const p=profiles[me.uid];if(p&&p.banner){const b=$('#uBan');b.style.backgroundImage='url('+p.banner+')';b.style.backgroundSize='cover';b.style.backgroundPosition='center'}}catch(e){}};
+
+/* ===== v4.2: Muchas herramientas nuevas ===== */
+// --- Coordenadas guardadas ---
+const wps=()=>jp('imWp','[]'),saveWps=a=>LS('imWp',JSON.stringify(a));
+function openWp(){
+  const S=sheet('📍 Coordenadas guardadas'),c=S.c;
+  const n=el('input');n.placeholder='Nombre (Base, Aldea, Mina…)';n.maxLength=30;
+  const dim=el('select');[['o','🌳 Overworld'],['n','🔥 Nether'],['e','🌌 End']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;dim.append(o)});dim.style.margin='6px 0';
+  const xyz=['X','Y','Z'].map(p=>{const i=el('input');i.type='number';i.placeholder=p;return i});
+  const r3=el('div');r3.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px';r3.append(...xyz);
+  const add=el('button','btn','➕ Guardar punto'),list=el('div');list.style.marginTop='10px';
+  const IC={o:'🌳',n:'🔥',e:'🌌'};
+  const draw=()=>{list.textContent='';const a=wps();if(!a.length){list.append(el('p','meta','Aún no tienes puntos.'));return}
+    a.forEach((w,i)=>{const r=el('div','drow');const eq=w.d==='o'?' → Nether '+Math.floor(w.x/8)+', '+Math.floor(w.z/8):w.d==='n'?' → Overworld '+w.x*8+', '+w.z*8:'';
+      const t=el('div',null,IC[w.d]+' '+w.n+' · '+w.x+', '+w.y+', '+w.z+eq);
+      const b1=el('button','ghost','/tp');b1.onclick=()=>cpy('/tp @s '+w.x+' '+w.y+' '+w.z,'Comando copiado');
+      const b2=el('button','ghost','✕');b2.onclick=()=>{const q=wps();q.splice(i,1);saveWps(q);draw()};
+      r.append(t,b1,b2);list.append(r)})};
+  add.onclick=()=>{const[x,y,z]=xyz.map(i=>i.value);if(!n.value.trim()||x===''||z==='')return toast('Pon nombre, X y Z');const a=wps();if(a.length>=100)return toast('Máximo 100 puntos');a.unshift({n:n.value.trim().slice(0,30),d:dim.value,x:Math.round(+x),y:y===''?64:Math.round(+y),z:Math.round(+z)});saveWps(a);n.value='';xyz.forEach(i=>i.value='');draw();toast('Punto guardado')};
+  const cb=el('button','ghost','📋 Copiar todos');cb.style.cssText='width:100%;margin-top:8px';
+  cb.onclick=()=>cpy(wps().map(w=>w.n+' ('+{o:'Overworld',n:'Nether',e:'End'}[w.d]+'): '+w.x+' '+w.y+' '+w.z).join('\n')||'Sin puntos','Lista copiada');
+  c.append(n,dim,r3,add,list,cb);draw();
+}
+
+// --- Calculadora de construcción ---
+function disc(r){if(!(r>0))return 0;const R=Math.ceil(r);let n=0;for(let x=-R;x<R;x++)for(let z=-R;z<R;z++)if((x+.5)**2+(z+.5)**2<=r*r)n++;return n}
+const BUILD={
+  rect:{n:'▭ Caja / habitación',f:[['Largo',10],['Ancho',10],['Alto',5],['Tipo','Relleno','select',['Relleno','Hueco (paredes, suelo y techo)']]],mk:v=>{const[a,b,h]=[+v[0],+v[1],+v[2]];const full=a*b*h;if(v[3]==='Relleno')return full;return a>2&&b>2&&h>2?full-(a-2)*(b-2)*(h-2):full}},
+  cyl:{n:'⬤ Cilindro relleno (aprox.)',f:[['Radio',5],['Alto',4]],mk:v=>disc(+v[0])*(+v[1])},
+  ring:{n:'◯ Torre / muro circular (aprox.)',f:[['Radio',5],['Alto',8]],mk:v=>(disc(+v[0])-disc(+v[0]-1))*(+v[1])},
+  wall:{n:'🧱 Muro recto',f:[['Largo',20],['Alto',4],['Grosor',1]],mk:v=>v[0]*v[1]*v[2]},
+  beacon:{n:'🔷 Pirámide de faro',f:[['Niveles (1-4)',4,'number']],mk:v=>[0,9,34,83,164][Math.min(4,Math.max(0,Math.floor(+v[0])))]||0},
+  portal:{n:'🌀 Portal del Nether (obsidiana)',f:[['Ancho interior (2+)',2],['Alto interior (3+)',3],['Con esquinas','No','select',['No','Sí']]],mk:v=>2*(+v[0]+ +v[1])+(v[2]==='Sí'?4:0)}
+};
+function openBuild(){
+  const S=sheet('🧱 Calculadora de construcción'),c=S.c;
+  const sel=el('select');Object.entries(BUILD).forEach(([k,d])=>{const o=el('option',null,d.n);o.value=k;sel.append(o)});
+  const box=el('div'),out=el('p',null,'');out.style.cssText='font-weight:700;color:var(--gr2);white-space:pre-line;margin-top:10px';let ins=[];
+  const upd=()=>{const n=Math.max(0,Math.round(+BUILD[sel.value].mk(ins.map(i=>i.value))||0));const st=Math.ceil(n/64);out.textContent=n+' bloques\n'+Math.floor(n/64)+' stacks + '+n%64+'\n'+(st/27).toFixed(2)+' shulker box(es)'};
+  const draw=()=>{box.textContent='';ins=[];BUILD[sel.value].f.forEach(([l,d,t,o])=>{const lb=el('label',null,l);let i;if(t==='select'){i=el('select');o.forEach(x=>{const op=el('option',null,x);op.value=x;i.append(op)});i.value=d}else{i=el('input');i.type='number';i.min=0;i.value=d}i.oninput=i.onchange=upd;ins.push(i);box.append(lb,i)});upd()};
+  sel.onchange=draw;c.append(sel,box,out);draw();
+}
+
+// --- Mis mundos (contador de días) ---
+const wlds=()=>jp('imWorlds','[]'),saveWlds=a=>LS('imWorlds',JSON.stringify(a));
+function openWorlds(){
+  const S=sheet('🌍 Mis mundos'),c=S.c;
+  const n=el('input');n.placeholder='Nombre del mundo';n.maxLength=40;
+  const d=el('input');d.type='date';d.value=new Date().toISOString().slice(0,10);d.style.margin='6px 0';
+  const ed=el('select');['Java','Bedrock'].forEach(x=>ed.append(el('option',null,x)));
+  const add=el('button','btn','➕ Añadir mundo');add.style.marginTop='8px';
+  const list=el('div');list.style.marginTop='10px';
+  const draw=()=>{list.textContent='';const a=wlds();if(!a.length){list.append(el('p','meta','Añade tu primer mundo para contar los días.'));return}
+    a.forEach((w,i)=>{const days=Math.max(1,Math.floor((Date.now()-new Date(w.s+'T00:00:00').getTime())/864e5)+1);const r=el('div','drow');
+      r.append(el('div',null,'🌍 '+w.n+' · '+w.e+'\nDía '+days+' · desde '+w.s));r.firstChild.style.whiteSpace='pre-line';
+      const x=el('button','ghost','✕');x.onclick=()=>{if(!confirm('¿Borrar este mundo?'))return;const q=wlds();q.splice(i,1);saveWlds(q);draw()};r.append(x);list.append(r)})};
+  add.onclick=()=>{if(!n.value.trim()||!d.value)return toast('Pon nombre y fecha');const a=wlds();if(a.length>=30)return toast('Máximo 30 mundos');a.unshift({n:n.value.trim().slice(0,40),s:d.value,e:ed.value});saveWlds(a);n.value='';draw()};
+  c.append(n,d,ed,add,list);draw();
+}
+
+// --- Tareas de survival ---
+const todos=()=>jp('imTodo','[]'),saveTodos=a=>LS('imTodo',JSON.stringify(a));
+function openTodo(){
+  const S=sheet('✅ Tareas de Minecraft'),c=S.c;
+  const row=el('div');row.style.cssText='display:flex;gap:6px';
+  const i=el('input');i.placeholder='Nueva tarea…';i.maxLength=80;const ad=el('button','ghost','➕');row.append(i,ad);
+  const list=el('div');list.style.marginTop='8px';
+  const draw=()=>{list.textContent='';const a=todos();if(!a.length)list.append(el('p','meta','Sin tareas. Puedes cargar la lista inicial de survival.'));
+    a.forEach((t,k)=>{const r=el('div','drow');const b=el('button','mn-row',(t.d?'☑️ ':'⬜ ')+t.t);b.style.cssText='border:0;'+(t.d?'text-decoration:line-through;opacity:.6':'');b.onclick=()=>{const q=todos();q[k].d=!q[k].d;saveTodos(q);draw()};
+      const x=el('button','ghost','✕');x.onclick=()=>{const q=todos();q.splice(k,1);saveTodos(q);draw()};r.append(b,x);list.append(r)});
+    const done=a.filter(t=>t.d).length;if(a.length)list.append(el('p','meta',done+'/'+a.length+' completadas'))};
+  const addT=()=>{const v=i.value.trim();if(!v)return;const a=todos();if(a.length>=100)return toast('Máximo 100');a.push({t:v.slice(0,80),d:false});saveTodos(a);i.value='';draw()};
+  ad.onclick=addT;i.onkeydown=e=>{if(e.key==='Enter')addT()};
+  const pre=el('button','ghost','📋 Cargar lista inicial de survival');pre.style.cssText='width:100%;margin-top:8px';
+  pre.onclick=()=>{const a=todos();['Conseguir madera y hacer mesa de crafteo','Herramientas de piedra','Refugio y cama','Comida renovable (granja/animales)','Mina: carbón y hierro','Armadura y escudo de hierro','Encontrar diamantes','Portal al Nether','Fortaleza y ojos de Ender','Derrotar al Dragón del End'].forEach(t=>{if(!a.some(x=>x.t===t))a.push({t,d:false})});saveTodos(a);draw()};
+  const cl=el('button','ghost','🧹 Quitar completadas');cl.style.cssText='width:100%;margin-top:8px';cl.onclick=()=>{saveTodos(todos().filter(t=>!t.d));draw()};
+  c.append(row,list,pre,cl);draw();
+}
+
+// --- Generador de nombres ---
+const NAMEG={
+  'Mundo':[['Reino','Valle','Isla','Tierra','Imperio','Refugio'],['Cúbico','Infinito','Esmeralda','Perdido','Eterno','Pixelado','Celeste']],
+  'Servidor':[['Craft','Mine','Pixel','Block','Nova','Terra'],['Hub','Land','Zone','Network','World','Realms']],
+  'Aldea':[['Villa','Puerto','Monte','Río','Piedra','Bosque'],['Verde','Alto','Dorado','Nuevo','Viejo','Sereno']],
+  'Mascota':[['Copo','Bola','Rayo','Nube','Canela','Trueno','Galleta'],['de Nieve','Veloz','Feroz','Mini','Pro','Dorado']],
+  'Gremio':[['Los','Clan','Legión de los','Orden de los','Hermandad de los'],['Creepers','Picos','Diamantes','Enderman','Constructores','Mineros','Aldeanos']]
+};
+function openNames(){
+  const S=sheet('🏷️ Generador de nombres'),c=S.c;
+  const sel=el('select');Object.keys(NAMEG).forEach(k=>sel.append(el('option',null,k)));
+  const box=el('div');box.style.marginTop='8px';
+  const pick=a=>a[Math.random()*a.length|0];
+  const gen=()=>{box.textContent='';const[A,B]=NAMEG[sel.value];for(let i=0;i<6;i++){const nm2=sel.value==='Servidor'?pick(A)+pick(B):pick(A)+' '+pick(B);const b=el('button','mn-row',nm2);b.onclick=()=>cpy(nm2,'Copiado: '+nm2);box.append(b)}};
+  const re=el('button','btn','🔄 Generar otros');re.style.marginTop='10px';re.onclick=gen;sel.onchange=gen;
+  c.append(sel,box,re);gen();
+}
+
+// --- Sorteo y dados ---
+function openRandom(){
+  const S=sheet('🎰 Sorteo y dados'),c=S.c;
+  const out=el('p',null,'—');out.style.cssText='font:700 22px Silkscreen,monospace;text-align:center;color:var(--gr2);margin:8px 0;white-space:pre-line;overflow-wrap:anywhere';
+  const r=el('div','chips');
+  [['🎲 d6',()=>1+Math.random()*6|0],['🎲 d20',()=>1+Math.random()*20|0],['🎲 d100',()=>1+Math.random()*100|0],['🪙 Moneda',()=>Math.random()<.5?'Cara':'Cruz']].forEach(([t,f])=>{const b=el('button','ghost',t);b.onclick=()=>{out.textContent=String(f())};r.append(b)});
+  const ta=el('textarea');ta.rows=4;ta.placeholder='Una opción o nombre por línea';ta.style.marginTop='8px';
+  const names=()=>ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const pk=el('button','btn','🎯 Elegir uno al azar');pk.style.marginTop='8px';pk.onclick=()=>{const n=names();if(!n.length)return toast('Escribe opciones');out.textContent=n[Math.random()*n.length|0]};
+  const tr=el('div');tr.style.cssText='display:flex;gap:6px;margin-top:8px';const tn=el('input');tn.type='number';tn.min=2;tn.value=2;tn.style.width='80px';
+  const tb=el('button','ghost','👥 Armar equipos');tb.style.flex='1';
+  tb.onclick=()=>{const n=names(),k=Math.max(2,Math.floor(+tn.value)||2);if(n.length<k)return toast('Faltan nombres');for(let i=n.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[n[i],n[j]]=[n[j],n[i]]}const T=Array.from({length:k},()=>[]);n.forEach((x,i)=>T[i%k].push(x));out.textContent=T.map((t,i)=>'Equipo '+(i+1)+': '+t.join(', ')).join('\n');out.style.fontSize='14px'};
+  tr.append(tn,tb);c.append(out,r,ta,pk,tr);
+}
+
+// --- Recetas rápidas ---
+function openRecipes(){
+  modal('📖 Recetas rápidas','Mesa de crafteo: 4 tablones\nHorno: 8 adoquines\nCofre: 8 tablones\nAntorcha: 1 carbón + 1 palo (da 4)\nCama: 3 lana + 3 tablones\nCubo: 3 lingotes de hierro\nYesquero: 1 lingote de hierro + 1 pedernal\nPico de diamante: 3 diamantes + 2 palos\nYunque: 3 bloques de hierro + 4 lingotes de hierro\nMesa de encantamientos: 1 libro + 2 diamantes + 4 obsidiana\nFaro: 3 vidrio + 1 estrella del Nether + 5 obsidiana\nPortal del Nether: mínimo 10 obsidiana (marco 4×5) y encenderlo con yesquero','Cerrar');
+}
+
+// --- Estadísticas de la comunidad ---
+function bars(c,title,obj,max=6){
+  c.append(el('h3',null,title));const w=el('div','bars'),e=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,max),top=(e[0]||[0,1])[1]||1;
+  e.forEach(([k,v])=>{const r=el('div');const sp=el('span',null,k),bar=el('i'),n=el('b',null,String(v));bar.style.width=Math.max(4,v/top*100)+'%';const wrap=el('div');wrap.style.cssText='flex:1';wrap.append(bar);r.append(sp,wrap,n);w.append(r)});c.append(w);
+}
+function openCommunityStats(){
+  const S=sheet('📊 Estadísticas de la comunidad'),c=S.c;
+  const L=mods.filter(m=>!m.suspended);
+  const by=(f)=>{const o={};L.forEach(m=>{const k=f(m);if(k)o[k]=(o[k]||0)+1});return o};
+  const authors=new Set(L.map(m=>m.author)),dl=L.reduce((t,m)=>t+(m.downloads||0),0),vw=L.reduce((t,m)=>t+(m.views||0),0);
+  const wk=L.filter(m=>Date.now()-(m.created||0)<6048e5).length;
+  c.append(el('p','meta',L.length+' publicaciones · '+authors.size+' creadores · '+Object.keys(profiles).length+' perfiles'));
+  c.append(el('p','meta','⬇ '+dl+' descargas · 👁 '+vw+' vistas · 🆕 '+wk+' nuevas esta semana'));
+  bars(c,'Por edición',by(m=>m.kind==='app'?'App':m.edition==='java'?'Java':'Bedrock'));
+  bars(c,'Por loader',by(m=>m.loader));
+  bars(c,'Por categoría',by(m=>m.cat),7);
+  bars(c,'Por versión de MC',by(m=>m.kind==='app'?'':m.version),6);
+}
+
+// --- Ranking de creadores ---
+function openRanking(){
+  const S=sheet('🏆 Ranking de creadores'),c=S.c;
+  const g={};mods.filter(m=>!m.suspended).forEach(m=>{const x=g[m.author]=g[m.author]||{n:0,d:0};x.n++;x.d+=m.downloads||0});
+  const top=Object.entries(g).sort((a,b)=>b[1].d-a[1].d).slice(0,20);
+  if(!top.length){c.append(el('p','meta','Aún no hay datos.'));return}
+  top.forEach(([u,x],i)=>{const p=profiles[u]||{};const r=el('div','drow');const t=el('div',null,(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+(p.name||'Creador')+(p.verified?' ✅':'')+' · '+x.n+' mods · ⬇ '+x.d);const b=el('button','ghost','Ver');b.onclick=()=>{S.close();author(u)};r.append(t,b);c.append(r)});
+}
+
+// --- Almacenamiento local ---
+function openStorage(){
+  const S=sheet('💾 Datos en este dispositivo'),c=S.c;
+  const draw=()=>{c.textContent='';const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^im/.test(k))ks.push([k,(localStorage.getItem(k)||'').length])}}catch(e){}
+    ks.sort((a,b)=>b[1]-a[1]);const tot=ks.reduce((t,x)=>t+x[1],0);
+    c.append(el('p','meta',ks.length+' ajustes/datos · ~'+(tot/1024).toFixed(1)+' KB'));
+    ks.forEach(([k,n])=>{const r=el('div','drow');r.append(el('div',null,k+' · '+(n>1024?(n/1024).toFixed(1)+' KB':n+' B')));const x=el('button','ghost','✕');x.onclick=()=>{if(!confirm('¿Borrar "'+k+'"?'))return;try{localStorage.removeItem(k)}catch(e){}draw()};r.append(x);c.append(r)})};
+  draw();
+}
+
+// --- Compartir la app ---
+async function shareApp(){const u=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Infinity Mods',text:'Mods de Minecraft Java y Bedrock hechos por la comunidad',url:u});else cpy(u,'Enlace copiado')}catch(e){}}
+
+// --- Recordatorio de copia de seguridad ---
+(function(){
+  if(typeof exportBackup==='function'){const _eb=exportBackup;exportBackup=function(){LS('imLastBk',String(Date.now()));return _eb.apply(this,arguments)}}
+  setTimeout(()=>{
+    try{
+      const has=['imLists','imSave','imInst','imWp','imWorlds','imTodo','imNotes'].some(k=>{const v=LS(k);return v&&v!=='[]'&&v!=='{}'});
+      const last=+LS('imLastBk')||0,today=new Date().toISOString().slice(0,10);
+      if(has&&Date.now()-last>12096e5&&LS('imBkNag')!==today){LS('imBkNag',today);toast('💾 Guarda una copia de seguridad desde el menú')}
+    }catch(e){}
+  },9000);
+})();
+
+const EXTRA_TOOLS=[
+  ['📍 Coordenadas guardadas',openWp],['🧱 Calculadora de construcción',openBuild],['🌍 Mis mundos (días)',openWorlds],['✅ Tareas de Minecraft',openTodo],
+  ['🏷️ Generador de nombres',openNames],['🎰 Sorteo, dados y equipos',openRandom],['📖 Recetas rápidas',openRecipes],
+  ['📊 Estadísticas de la comunidad',openCommunityStats],['🏆 Ranking de creadores',openRanking],['💾 Datos en este dispositivo',openStorage],['🔗 Compartir Infinity Mods',shareApp]
+];
+const _openMenu42=openMenu;
+openMenu=function(){
+  _openMenu42();
+  setTimeout(()=>{
+    const P=document.querySelector('.mnP');if(!P)return;
+    if([...P.querySelectorAll('h3')].some(h=>h.textContent.includes('v4.2')))return;
+    const h=el('h3',null,'v4.2 MÁS COSAS');h.style.cssText='font-size:13px;margin:16px 0 4px;color:var(--gr2)';P.append(h);
+    [['📍 Coordenadas guardadas',openWp],['🧱 Calculadora de construcción',openBuild],['🌍 Mis mundos',openWorlds],['✅ Tareas de Minecraft',openTodo],['📊 Estadísticas',openCommunityStats],['🏆 Ranking de creadores',openRanking],['🔗 Compartir Infinity Mods',shareApp]].forEach(([t,fn])=>{const b=el('button','mn-row',t);b.onclick=()=>{document.querySelector('.mnP')?.parentElement?.remove();fn()};P.append(b)});
+  },180);
+};
+TIPS.push('Guarda tus bases con 📍 y copia el /tp con un toque.','Cuenta los días de tus mundos en 🌍 Mis mundos.','Calcula bloques de una torre o muro en 🧱 Calculadora de construcción.','Busca cualquier herramienta escribiendo en la 🧰 Caja de herramientas.');
+
 xfPaint();
 render();
 
