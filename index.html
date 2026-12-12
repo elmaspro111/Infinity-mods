@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infinity Mods</title>
 <meta name="description" content="Infinity Mods: descubre, comparte y descarga mods de Minecraft Java y Bedrock hechos por la comunidad.">
-<meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E♾️%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <!--
@@ -99,16 +99,17 @@ mark{background:var(--gr2);color:#04210a;border-radius:3px;padding:0 2px}
 body.rm *{animation:none!important;transition:none!important}
 @keyframes mnIn{from{transform:translateX(100%)}}.mnP{animation:mnIn .22s ease-out}
 </style></head><body>
+<noscript><p style="padding:20px;color:#eaf5ea;background:#0b120c;position:relative;z-index:10">Infinity Mods necesita JavaScript para funcionar.</p></noscript>
 <div id="splash" style="--p:0"><h1>Infinity Mods</h1><div class="ring"><span id="pc">0%</span></div><div class="meta">Cargando…</div></div>
 <header><button class="ib" id="back" aria-label="Volver" hidden>←</button><h2 id="ttl">Mods</h2><div id="auth"></div><button class="ib" id="mnB" aria-label="Menú">☰</button></header>
-<main>
+<main id="main">
 <section id="vH">
 <div id="ann" class="dbox" hidden></div>
 <div id="nwB" class="dbox" hidden></div>
 <div class="hero"><p class="meta" id="hi" style="margin:0 0 8px"></p><p class="meta" id="stk" hidden style="margin:0 0 8px"></p><div class="hs" id="hs"></div><button class="ghost" id="dayB" hidden></button><p class="meta" id="tipP" style="margin:8px 0 0"></p></div>
 <div class="tools"><button class="ghost" id="vw"></button><button class="ghost" id="th"></button><button class="ghost" id="ac">🎨 Color</button><button class="ghost" id="rnd">🎲 Al azar</button><button class="ghost" id="r4" aria-label="Solo 4 estrellas o más">⭐ 4+</button><button class="ghost" id="dens" aria-label="Columnas">🔲 2</button><button class="ghost" id="clr" aria-label="Limpiar filtros">🧹</button></div>
 <div class="kt" id="kt"><button class="ghost on" data-k="mod">🎮 Mods</button><button class="ghost" data-k="app">📱 Apps</button></div>
-<input id="q" list="ql" placeholder="Busca un mod aquí">
+<input id="q" type="search" list="ql" placeholder="Busca un mod aquí" aria-label="Buscar mods" autocomplete="off" enterkeyhint="search">
 <div class="chips" id="rs"></div>
 <div class="chips" id="xc"><button class="ghost" data-x="sv">🔖 Guardados</button><button class="ghost" data-x="vd">▶️ Con video</button><button class="ghost" data-x="vr">✅ Verificados</button><button class="ghost" data-x="dn">💚 Donaciones</button></div>
 <p class="meta" id="fsum" hidden style="margin:6px 0 0"></p>
@@ -131,7 +132,7 @@ body.rm *{animation:none!important;transition:none!important}
 <section id="vD" hidden>
 <h3>Descripción del mod</h3><img id="dImg" alt="">
 <h3 id="dName"></h3><div class="meta" id="dMeta"></div><div id="stR" style="display:flex;align-items:center;gap:2px;margin:4px 0"></div><p class="meta" id="dRank" style="margin:2px 0"></p><div class="bars" id="dDist"></div><p class="meta" id="dWarn" hidden></p><p id="dDesc"></p><div class="chips" id="dTags"></div><div class="dbox" id="dLog" hidden></div><div class="dbox" id="dSt" hidden></div><details id="dNote"><summary style="cursor:pointer;margin:10px 0 4px">🗒️ Mi nota privada</summary><textarea id="dNt" rows="2" maxlength="300" placeholder="Solo tú la ves (se guarda en este dispositivo)"></textarea></details>
-<p class="meta" id="dHost" style="margin:6px 0"></p><a id="dDl" target="_blank" rel="noopener"><button class="btn">Descargar</button></a>
+<p class="meta" id="dHost" style="margin:6px 0"></p><a id="dDl" target="_blank" rel="noopener noreferrer"><button class="btn">Descargar</button></a>
 <p id="dActs" style="display:flex;gap:8px;flex-wrap:wrap"></p>
 <h3>Comentarios 💬 <span class="meta" id="cmN"></span> <button class="ghost" id="cmO" type="button" style="margin-left:6px;padding:2px 10px;font-size:12px"></button></h3><div id="cm"></div><form id="cmF" style="display:flex;gap:6px;margin-top:8px"><input id="ct" maxlength="300" placeholder="Escribe un comentario" required><button class="btn" style="width:auto;padding:0 16px">Enviar</button></form>
 <h3>Mods relacionados</h3><div class="row" id="rel"></div>
@@ -160,6 +161,7 @@ body.rm *{animation:none!important;transition:none!important}
 <form id="fa"><div id="nmW" hidden><label for="an">Nombre de usuario</label><input id="an" maxlength="30"></div>
 <label for="ae">Correo</label><input id="ae" type="email" required autocomplete="email">
 <label for="ap">Contraseña</label><input id="ap" type="password" required minlength="6" autocomplete="current-password">
+<p><button type="button" class="ghost" id="pw" style="padding:4px 10px;font-size:12px" aria-pressed="false">👁 Mostrar contraseña</button></p>
 <p><button class="btn" id="ab">Iniciar sesión</button></p></form>
 <p><button class="ghost" style="width:100%" id="gg">Continuar con Google</button></p>
 <p class="meta"><a href="#" id="fg" style="color:var(--gr2)">¿Olvidaste tu contraseña?</a></p><p class="err" id="am"></p>
@@ -204,10 +206,12 @@ if(typeof firebase==='undefined'){document.body.innerHTML='<main><h3>No se pudo 
 if(firebaseConfig.apiKey==='TU_API_KEY'){alert('Falta pegar tu configuración de Firebase en el archivo.');}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
+try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const $=s=>document.querySelector(s);let mods=[],me=null,cur=null,loaded=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Splash
-let p=0;const sp=setInterval(()=>{p=Math.min(loaded?100:95,p+3);$('#splash').style.setProperty('--p',p);$('#pc').textContent=p+'%';if(p>=100){clearInterval(sp);$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),500)}},40);
+let p=0;setTimeout(()=>{loaded=true},10000);
+const sp=setInterval(()=>{p=Math.min(loaded?100:95,p+3);$('#splash').style.setProperty('--p',p);$('#pc').textContent=p+'%';if(p>=100){clearInterval(sp);$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),500)}},40);
 function show(v,t){['H','D','P','A','U','X'].forEach(k=>$('#v'+k).hidden=k!==v);$('#back').hidden=v==='H';document.querySelectorAll('.bn button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v!=='D'&&location.hash)history.replaceState(null,'',location.pathname);$('#ttl').textContent=t||'Mods';scrollTo(0,0)}
 $('#back').onclick=()=>{const y=homeY;cur=null;show('H');homeY=0;if(y)requestAnimationFrame(()=>scrollTo(0,y))};
 let ed='all',booted=false;
@@ -219,9 +223,9 @@ $('#dons').innerHTML=[0,1,2].map(()=>'<div class="don"><select class="dM" aria-l
 const isUrl=v=>/^https:\/\//.test(v||'');
 function donBox(p){const d=(p.donations||[]).filter(x=>x.m&&x.v);if(!d.length&&!isUrl(p.social))return null;const b=el('div','dbox');
 if(d.length){b.append(el('b',null,'💚 Apoya a este creador'));d.forEach(x=>{const r=el('div','drow'),t=el('div');t.append(el('b',null,x.m+': '),document.createTextNode(x.v));r.append(t);
-if(isUrl(x.v)){const a=el('a',null,'Abrir');a.href=x.v;a.target='_blank';a.rel='noopener';r.append(a)}else{const c=el('button','ghost','Copiar');c.onclick=()=>navigator.clipboard.writeText(x.v).then(()=>toast('Copiado: '+x.v)).catch(()=>{});r.append(c)}b.append(r)});
+if(isUrl(x.v)){const a=el('a',null,'Abrir');a.href=x.v;a.target='_blank';a.rel='noopener noreferrer';r.append(a)}else{const c=el('button','ghost','Copiar');c.onclick=()=>navigator.clipboard.writeText(x.v).then(()=>toast('Copiado: '+x.v)).catch(()=>{});r.append(c)}b.append(r)});
 b.append(el('p','meta','Las donaciones van directo al creador. Infinity Mods no participa ni cobra comisión.'))}
-if(isUrl(p.social)){const a=el('a',null,'🔗 Ver red social');a.href=p.social;a.target='_blank';a.rel='noopener';const q=el('p');q.append(a);b.append(q)}return b}
+if(isUrl(p.social)){const a=el('a',null,'🔗 Ver red social');a.href=p.social;a.target='_blank';a.rel='noopener noreferrer';const q=el('p');q.append(a);b.append(q)}return b}
 const COLS=['#2f7d3b','#1e5aa8','#7b2fbe','#b8323a','#c98a0c','#2b2b2b'];let selCol=COLS[0];
 function cols(){const C=$('#cols');C.textContent='';COLS.forEach(c=>{const b=el('button','sw'+(c===selCol?' on':''));b.style.background=c;b.setAttribute('aria-label','Color '+c);b.onclick=()=>{selCol=c;$('#uBan').style.background=c;cols()};C.append(b)})}
 const fols=uid=>Object.values(profiles).filter(p=>(p.following||[]).includes(uid)).length;
@@ -258,7 +262,7 @@ try{await db.collection('admins').doc(me.uid).set({code:c});isMod=true;$('#mdC')
 const login=()=>show('A','Cuenta');
 const nm=m=>(profiles[m.author]&&profiles[m.author].name)||m.authorName||'Alguien';
 const errEs=e=>({'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Contraseña incorrecta.','auth/user-not-found':'No existe una cuenta con ese correo.','auth/email-already-in-use':'Ese correo ya tiene cuenta. Inicia sesión.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-email':'El correo no es válido.','auth/popup-blocked':'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes.'})[e.code]||e.message;
-function mode(r){reg=r;$('#tIn').classList.toggle('on',!r);$('#tUp').classList.toggle('on',r);$('#nmW').hidden=!r;$('#ab').textContent=r?'Crear cuenta':'Iniciar sesión';$('#am').textContent=''}
+function mode(r){reg=r;$('#tIn').classList.toggle('on',!r);$('#tUp').classList.toggle('on',r);$('#nmW').hidden=!r;$('#ap').autocomplete=r?'new-password':'current-password';$('#ab').textContent=r?'Crear cuenta':'Iniciar sesión';$('#am').textContent=''}
 $('#tIn').onclick=()=>mode(false);$('#tUp').onclick=()=>mode(true);
 $('#fa').onsubmit=async e=>{e.preventDefault();const em=$('#ae').value.trim(),pw=$('#ap').value;$('#am').textContent='';
 try{if(reg){const c=await auth.createUserWithEmailAndPassword(em,pw),n=$('#an').value.trim()||em.split('@')[0];await c.user.updateProfile({displayName:n});await db.collection('users').doc(c.user.uid).set({name:n,bio:'',avatar:''})}
@@ -289,7 +293,7 @@ $('#dDl').onclick=e=>{if(LS('imDlWarn')){cntDl();return}e.preventDefault();const
 $('#cmF').onsubmit=async e=>{e.preventDefault();if(!me)return login();const t=$('#ct').value.trim();if(!t||!cur)return;if(isBan)return toast('Tu cuenta está suspendida');if(!isMod&&/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|gg|xyz|ly|to|tv|link|club|shop)\b)/i.test(t))return toast('No se permiten enlaces en comentarios');if(Date.now()-lastC<10000)return toast('Espera unos segundos antes de comentar');lastC=Date.now();try{await db.collection('comments').add({mod:cur,author:me.uid,name:me.displayName||'Jugador',text:t,created:Date.now()});$('#ct').value=''}catch(x){toast('No se pudo enviar')}};
 const likeBtn=m=>{const l=m.likes||[],on=me&&l.includes(me.uid),b=el('button','lk'+(on?' on':''),'♥ '+l.length);
 b.onclick=e=>{e.stopPropagation();if(!me)return login();db.collection('mods').doc(m.id).update({likes:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)})};return b};
-const img=m=>{const i=el('img');i.src=m.imageUrl||'';i.alt='';i.loading='lazy';return i};
+const img=m=>{const i=el('img');i.src=m.imageUrl||'';i.alt='';i.loading='lazy';i.decoding='async';return i};
 function mini(m){const c=el('div','mini');c.append(img(m),el('p',null,m.name));c.onclick=()=>open(m.id);return c}
 function render(){const q=$('#q').value.toLowerCase();
 const r=mods.filter(m=>(ed==='all'||m.edition===ed||(ed==='fol'&&me&&((profiles[me.uid]||{}).following||[]).includes(m.author)))&&(!$('#lf').value||m.loader===$('#lf').value)&&(!$('#vf').value||m.version===$('#vf').value)&&(!$('#cf').value||m.cat===$('#cf').value)&&((m.kind||'mod')===kd)&&(!r4||ratingOf(m).avg>=4)&&dateOk(m)&&xfOk(m)&&susOk(m)&&!hid().includes(m.id)&&(m.name+' '+m.desc+' '+nm(m)+' '+(m.cat||'')+' '+m.loader+' '+(m.tags||[]).join(' ')).toLowerCase().includes(q));const so=$('#sort').value;if(so==='top')r.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);if(so==='dl')r.sort((a,b)=>(b.downloads||0)-(a.downloads||0));if(so==='views')r.sort((a,b)=>(b.views||0)-(a.views||0));if(so==='star')r.sort((a,b)=>ratingOf(b).avg-ratingOf(a).avg);if(so==='az')r.sort((a,b)=>a.name.localeCompare(b.name,'es'));if(so==='old')r.sort((a,b)=>a.created-b.created);if(so==='upd')r.sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));if(so==='cm')r.sort((a,b)=>(b._cm||0)-(a._cm||0));if(so==='rnd')r.sort((a,b)=>hs(a.id)-hs(b.id));r.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
@@ -381,7 +385,7 @@ function newSince(){const t=+LS('imLast')||0;if(!t)return;const n=mods.filter(m=
 const iv=setInterval(()=>{if(loaded){clearInterval(iv);setTimeout(()=>{newSince();LS('imLast',Date.now())},4000)}},500);
 function fmt(b){return b>1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(0)+' MB'}
 function open(id,quiet){if(!quiet){if(!$('#vH').hidden)homeY=scrollY;else if($('#vD').hidden)homeY=0}const m=mods.find(x=>x.id===id);if(!m){cur=null;return show('H')}cur=id;
-$('#dImg').src=m.imageUrl||'';$('#dName').textContent=m.name;descTxt(m.desc);
+$('#dImg').src=m.imageUrl||'';$('#dImg').alt='Portada de '+m.name;$('#dName').textContent=m.name;descTxt(m.desc);
 $('#dMeta').textContent=(m.kind==='app'?'App, '+m.loader+', v'+m.version:(m.edition==='java'?'Java':'Bedrock')+', '+m.loader+', MC '+m.version)+', por '+nm(m)+(isVer(m.author)?' ✅':'')+' · ⬇ '+(m.downloads||0)+' · 👁 '+(m.views||0)+' · '+ago(m.created)+(m.updated&&m.updated-m.created>6e4?' · actualizado '+ago(m.updated):'');
 $('#dDl').href=/^https:\/\//.test(m.fileUrl)?m.fileUrl:'#';const A=$('#dActs');A.textContent='';const lb=likeBtn(m);lb.className='ghost';A.append(lb);const au=el('button','ghost','👤 '+nm(m));au.onclick=()=>author(m.author);A.append(au);
 const pa=profiles[m.author]||{};if((pa.donations||[]).length){const dn=el('button','ghost','💚 Donar');dn.style.borderColor='var(--gr2)';dn.onclick=()=>author(m.author);A.append(dn)}
@@ -2124,7 +2128,7 @@ function showNews37(){modal('✨ Novedades v3.7 (mods)','🛡️ Panel pro de mo
 if(LS('imVer')!=='3.7')setTimeout(()=>{if(isMod)showNews37()},4000);LS('imVer','3.7');
 try{
   const ft=document.querySelector('footer.ft');
-  if(ft)ft.innerHTML='Infinity Mods v3.7 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
+  if(ft)ft.innerHTML='Infinity Mods v4.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
   const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
   bind('sd',e=>{e.preventDefault();sd(!document.body.classList.contains('nodata'))});
   bind('fs',e=>{e.preventDefault();fsz((+LS('imFs')||0)+1)});
@@ -2946,6 +2950,28 @@ openMenu=function(){
   },180);
 };
 TIPS.push('Guarda tus bases con 📍 y copia el /tp con un toque.','Cuenta los días de tus mundos en 🌍 Mis mundos.','Calcula bloques de una torre o muro en 🧱 Calculadora de construcción.','Busca cualquier herramienta escribiendo en la 🧰 Caja de herramientas.');
+
+/* ===== v4.3: mejoras de uso y robustez ===== */
+(function(){
+  // Mostrar / ocultar contraseña
+  const pw=$('#pw');if(pw)pw.onclick=()=>{const i=$('#ap'),v=i.type==='password';i.type=v?'text':'password';pw.textContent=v?'🙈 Ocultar contraseña':'👁 Mostrar contraseña';pw.setAttribute('aria-pressed',v)};
+  // Búsqueda con retardo: no repinta la lista en cada tecla
+  const q=$('#q'),_qi=q.oninput;let qt;
+  q.oninput=function(){clearTimeout(qt);qt=setTimeout(()=>_qi&&_qi.call(q),180)};
+  // Evitar publicar dos veces por doble toque
+  const f=$('#f'),_fs=f.onsubmit;
+  f.onsubmit=async function(e){const b=$('#sb');if(b.dataset.busy){e.preventDefault();return}b.dataset.busy='1';b.disabled=true;
+    try{return await _fs.call(f,e)}finally{delete b.dataset.busy;b.disabled=false}};
+  // Validar la imagen de portada antes de procesarla
+  const im=$('#img');if(im)im.addEventListener('change',()=>{const x=im.files[0];if(!x)return;
+    if(!/^image\//.test(x.type)){im.value='';toast('Elige un archivo de imagen')}
+    else if(x.size>10*1048576){im.value='';toast('La imagen pesa más de 10 MB')}},true);
+  // Aviso amable si algo falla en segundo plano
+  let last=0;addEventListener('unhandledrejection',e=>{const m=String((e.reason&&e.reason.code)||'');if(m.includes('permission-denied'))return;
+    if(Date.now()-last>8000){last=Date.now();toast('Algo salió mal. Revisa tu conexión e inténtalo de nuevo')}});
+  // Al recuperar la conexión, avisar
+  addEventListener('online',()=>toast('✅ Conexión recuperada'));
+})();
 
 xfPaint();
 render();
