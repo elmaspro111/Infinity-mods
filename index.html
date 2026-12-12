@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infinity Mods</title>
 <meta name="description" content="Infinity Mods: descubre, comparte y descarga mods de Minecraft Java y Bedrock hechos por la comunidad.">
-<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="app-version" content="4.3"><meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E♾️%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <!--
@@ -98,6 +98,12 @@ mark{background:var(--gr2);color:#04210a;border-radius:3px;padding:0 2px}
 .mn-on{background:var(--gr)!important;border-color:var(--gr)!important;color:#fff!important}
 body.rm *{animation:none!important;transition:none!important}
 @keyframes mnIn{from{transform:translateX(100%)}}.mnP{animation:mnIn .22s ease-out}
+/* v4.3: las estrellas de calificación ya no tapan la línea de datos de la tarjeta */
+#all .cell[data-id]{padding-bottom:34px}
+#all .cell .qstars{bottom:6px!important;right:6px!important;font-size:15px!important;padding:2px 6px!important}
+#all .cell .qstars span{padding:0 2px!important}
+.grid.c3:not(.one) .cell[data-id]{padding-bottom:30px}
+.grid.c3:not(.one) .cell .qstars{font-size:12px!important;padding:1px 3px!important}
 </style></head><body>
 <noscript><p style="padding:20px;color:#eaf5ea;background:#0b120c;position:relative;z-index:10">Infinity Mods necesita JavaScript para funcionar.</p></noscript>
 <div id="splash" style="--p:0"><h1>Infinity Mods</h1><div class="ring"><span id="pc">0%</span></div><div class="meta">Cargando…</div></div>
@@ -185,7 +191,7 @@ body.rm *{animation:none!important;transition:none!important}
 </main>
 <button id="up" hidden aria-label="Subir">↑</button>
 <datalist id="ql"></datalist><datalist id="vl"></datalist>
-<footer class="ft">Infinity Mods v3.1 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a></footer>
+<footer class="ft">Infinity Mods v4.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a></footer>
 <nav class="bn"><button data-go="H" class="on">🏠<span>Inicio</span></button><button data-go="P">➕<span>Publicar</span></button><button data-go="U">👤<span>Perfil</span></button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -836,7 +842,7 @@ function importBackup(){const i=document.createElement('input');i.type='file';i.
 
 // 12, 18. Novedades de la versión
 function showNews(){modal('✨ Novedades v3.1','📚 Listas personales de mods\n🎯 Mi Minecraft y loader + chip ✔ Compatibles\n🧪 Marca si un mod te funciona\n🖼️ Imagen para compartir\n🎤 Búsqueda por voz\n💾 Copia de seguridad de tus datos\n🔀 Orden aleatorio\n🗒️ Mis notas y 📊 Mi actividad')}
-if(LS('imWelcome')&&LS('imVer')!=='3.1')setTimeout(showNews,5000);LS('imVer','3.1');
+
 
 // 14. Instalar como app + manifest
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
@@ -859,7 +865,7 @@ render();
 /* ===== v3.2: 100 cosas más ===== */
 // Actualizar versión y novedades
 function showNews32(){modal('✨ Novedades v3.2 — 100 cosas más','🔍 Búsqueda avanzada y filtros extra\n⭐ Calificación rápida desde la cuadrícula\n📋 Más opciones de copiar y compartir\n🎨 Más personalización visual\n⌨️ Más atajos de teclado\n🛡️ Más herramientas de moderación\n📊 Estadísticas y rankings ampliados\n🔖 Listas y organización mejoradas\n♿ Accesibilidad y confort\n📱 Mejoras móviles y PWA\n…y muchas más utilidades pequeñas')}
-if(LS('imVer')!=='3.2')setTimeout(showNews32,4500);LS('imVer','3.2');
+
 document.querySelector('footer.ft').innerHTML='Infinity Mods v3.2 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
 
 // Re-enlazar footer links después de reescribir
@@ -1150,7 +1156,7 @@ TIPS.push(
 
 /* ===== v3.3: OTRA OLEADA — ~100 cosas más ===== */
 function showNews33(){modal('✨ Novedades v3.3','🚀 Segunda oleada de 100 utilidades\n📌 Pines locales y favoritos de categorías\n🔎 Búsqueda por autor y por loader exacto\n⭐ Sistema de “quiero probar”\n🖼️ Mini-galería y zoom mejorado\n📤 Más formatos de export/import\n🎮 Atajos y gestos extra\n🛡️ Moderación más rápida\n📊 Rankings y logros personales\n♿ Más opciones de confort')}
-if(LS('imVer')!=='3.3')setTimeout(showNews33,5000);LS('imVer','3.3');
+
 try{document.querySelector('footer.ft').innerHTML='Infinity Mods v3.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
 $('#sd').onclick=e=>{e.preventDefault();sd(!document.body.classList.contains('nodata'));toast(document.body.classList.contains('nodata')?'Imágenes ocultas 📉':'Imágenes visibles')};
 $('#fs').onclick=e=>{e.preventDefault();fsz((+LS('imFs')||0)+1)};
@@ -1415,7 +1421,7 @@ try{const sp=document.querySelector('#splash h1');}catch(e){}
 
 /* ===== v3.4: TERCERA OLEADA — otras ~100 ===== */
 function showNews34(){modal('✨ Novedades v3.4','🎯 Filtros por fecha exacta y por autor seguido\n⭐ Calificación media mínima personalizada\n📋 Portapapeles inteligente al publicar\n🔔 Recordatorios locales de mods\n🖼️ Miniaturas con borde según estado\n📤 Compartir lista como texto\n🎮 Modo “solo imágenes”\n🛡️ Cola de revisión rápida\n📊 Gráfico simple de tu actividad\n♿ Atajos configurables y más confort')}
-if(LS('imVer')!=='3.4')setTimeout(showNews34,4800);LS('imVer','3.4');
+
 try{
   const ft=document.querySelector('footer.ft');
   if(ft)ft.innerHTML='Infinity Mods v3.4 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
@@ -1670,7 +1676,7 @@ TIPS.push(
 
 /* ===== v3.5: CUARTA OLEADA — otras ~100 ===== */
 function showNews35(){modal('✨ Novedades v3.5','🎲 Ruleta de mods y desafíos diarios\n🏷️ Tags favoritos y filtros rápidos\n📥 Cola de descargas local\n🎨 Temas con nombres + acento custom\n📸 Captura de ficha como imagen rápida\n🔔 Centro de notificaciones local\n🧩 Widgets de inicio personalizables\n🛡️ Auto-moderación básica de texto\n📊 Comparador de 3 mods\n♿ Lectura en voz alta y más atajos')}
-if(LS('imVer')!=='3.5')setTimeout(showNews35,5200);LS('imVer','3.5');
+
 try{
   const ft=document.querySelector('footer.ft');
   if(ft)ft.innerHTML='Infinity Mods v3.5 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
@@ -1923,7 +1929,7 @@ mnBadge=function(){
 
 /* ===== v3.6: QUINTA OLEADA — otras ~100 ===== */
 function showNews36(){modal('✨ Novedades v3.6','🗺️ Mapa mental de categorías\n⭐ Wishlist pública (texto)\n📦 Packs locales de mods\n🔍 Historial de vistas con búsqueda\n🌙 Temporizador de sesión / pausa\n📌 Anclar búsqueda\n🖼️ Fondo personalizado suave\n🛡️ Filtro de creadores bloqueados\n📈 Racha de publicaciones (creadores)\n♿ Zoom de interfaz y foco amplio')}
-if(LS('imVer')!=='3.6')setTimeout(showNews36,5000);LS('imVer','3.6');
+
 try{
   const ft=document.querySelector('footer.ft');
   if(ft)ft.innerHTML='Infinity Mods v3.6 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
@@ -2125,7 +2131,7 @@ TIPS.push(
 
 /* ===== v3.7: Moderación pro + vídeo secreto corporación ===== */
 function showNews37(){modal('✨ Novedades v3.7 (mods)','🛡️ Panel pro de moderación\n⚡ Acciones masivas y atajos\n📋 Plantillas de motivos\n🔍 Inspector de usuario/mod\n🚨 Silencio temporal (local+flag)\n📊 Ranking de reportes\n🎬 Vídeo secreto de la corporación\n…y más utilidades de staff')}
-if(LS('imVer')!=='3.7')setTimeout(()=>{if(isMod)showNews37()},4000);LS('imVer','3.7');
+
 try{
   const ft=document.querySelector('footer.ft');
   if(ft)ft.innerHTML='Infinity Mods v4.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
@@ -2134,7 +2140,7 @@ try{
   bind('fs',e=>{e.preventDefault();fsz((+LS('imFs')||0)+1)});
   bind('hcB',e=>{e.preventDefault();hc(!document.body.classList.contains('hc'))});
   bind('rl',e=>{e.preventDefault();modal('Reglas de la comunidad 📜','1. Publica solo mods tuyos o con permiso.\n2. Nada de malware ni estafas.\n3. Respeta los comentarios.\n4. Reporta con 🚩.\n5. Moderación activa.')});
-  bind('abt',e=>{e.preventDefault();modal('Acerca de Infinity Mods ♾️','Versión 3.7\nComunidad · Java y Bedrock · No afiliado a Mojang/Microsoft.')});
+  bind('abt',e=>{e.preventDefault();modal('Acerca de Infinity Mods ♾️','Versión 4.3\nComunidad · Java y Bedrock · No afiliado a Mojang/Microsoft.')});
 }catch(e){}
 
 // ===== Motivos de moderación (plantillas) =====
@@ -2969,6 +2975,10 @@ TIPS.push('Guarda tus bases con 📍 y copia el /tp con un toque.','Cuenta los d
   // Aviso amable si algo falla en segundo plano
   let last=0;addEventListener('unhandledrejection',e=>{const m=String((e.reason&&e.reason.code)||'');if(m.includes('permission-denied'))return;
     if(Date.now()-last>8000){last=Date.now();toast('Algo salió mal. Revisa tu conexión e inténtalo de nuevo')}});
+
+  // Aviso de novedades: una sola vez por versión (solo si ya usabas la app)
+  try{const prev=LS('imVer');if(prev!=='4.3'){LS('imVer','4.3');
+    if(prev)setTimeout(()=>modal('✨ Novedades v4.3','Búsqueda más fluida\nMostrar/ocultar contraseña\nNo se publica dos veces por doble toque\nValidación de imagen de portada\nCaché offline: abre más rápido\nAvisos de errores y de conexión','Cerrar'),3500)}}catch(e){}
   // Al recuperar la conexión, avisar
   addEventListener('online',()=>toast('✅ Conexión recuperada'));
 })();
