@@ -3,8 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Infinity Mods</title>
 <meta name="description" content="Infinity Mods: descubre, comparte y descarga mods de Minecraft Java y Bedrock hechos por la comunidad.">
-<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="app-version" content="4.3"><meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="app-version" content="4.6"><meta name="theme-color" content="#0b120c"><meta property="og:title" content="Infinity Mods"><meta property="og:description" content="Mods de Minecraft Java y Bedrock hechos por la comunidad."><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E♾️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <!--
   CONFIGURACIÓN:
@@ -104,6 +105,20 @@ body.rm *{animation:none!important;transition:none!important}
 #all .cell .qstars span{padding:0 2px!important}
 .grid.c3:not(.one) .cell[data-id]{padding-bottom:30px}
 .grid.c3:not(.one) .cell .qstars{font-size:12px!important;padding:1px 3px!important}
+/* v4.4 */
+input,select,textarea{font-size:16px}
+button,a,.cell,.mini{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),.cell:active,.mini:active{transform:scale(.97)}
+.cell{content-visibility:auto;contain-intrinsic-size:auto 250px}
+::selection{background:var(--gr2);color:#04210a}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}button:active:not(:disabled){transform:none}}
+#spb{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gr2);z-index:6;pointer-events:none}
+#ctc{text-align:right;margin:2px 0}
+/* v4.5 */
+input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#ff8a80!important}
+#dName{cursor:copy}
+.cnt45,.info45{margin:2px 0;font-size:12px}.cnt45{text-align:right}
 </style></head><body>
 <noscript><p style="padding:20px;color:#eaf5ea;background:#0b120c;position:relative;z-index:10">Infinity Mods necesita JavaScript para funcionar.</p></noscript>
 <div id="splash" style="--p:0"><h1>Infinity Mods</h1><div class="ring"><span id="pc">0%</span></div><div class="meta">Cargando…</div></div>
@@ -191,7 +206,7 @@ body.rm *{animation:none!important;transition:none!important}
 </main>
 <button id="up" hidden aria-label="Subir">↑</button>
 <datalist id="ql"></datalist><datalist id="vl"></datalist>
-<footer class="ft">Infinity Mods v4.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a></footer>
+<footer class="ft">Infinity Mods v4.6 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a></footer>
 <nav class="bn"><button data-go="H" class="on">🏠<span>Inicio</span></button><button data-go="P">➕<span>Publicar</span></button><button data-go="U">👤<span>Perfil</span></button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -227,7 +242,7 @@ $('#sort').onchange=()=>render();
 const MET=['Yape','Plin','Nequi','Mercado Pago','PayPal','Binance','Otro'];
 $('#dons').innerHTML=[0,1,2].map(()=>'<div class="don"><select class="dM" aria-label="Método"><option value="">Ninguno</option>'+MET.map(x=>'<option>'+x+'</option>').join('')+'</select><input class="dV" placeholder="Número, usuario o enlace" maxlength="80" aria-label="Dato para donar"></div>').join('');
 const isUrl=v=>/^https:\/\//.test(v||'');
-function donBox(p){const d=(p.donations||[]).filter(x=>x.m&&x.v);if(!d.length&&!isUrl(p.social))return null;const b=el('div','dbox');
+function donBox(p){const d=(p.donations||[]).filter(x=>x.m&&x.v);if(!d.length&&!isUrl(p.social))return null;let b=el('div','dbox');
 if(d.length){b.append(el('b',null,'💚 Apoya a este creador'));d.forEach(x=>{const r=el('div','drow'),t=el('div');t.append(el('b',null,x.m+': '),document.createTextNode(x.v));r.append(t);
 if(isUrl(x.v)){const a=el('a',null,'Abrir');a.href=x.v;a.target='_blank';a.rel='noopener noreferrer';r.append(a)}else{const c=el('button','ghost','Copiar');c.onclick=()=>navigator.clipboard.writeText(x.v).then(()=>toast('Copiado: '+x.v)).catch(()=>{});r.append(c)}b.append(r)});
 b.append(el('p','meta','Las donaciones van directo al creador. Infinity Mods no participa ni cobra comisión.'))}
@@ -239,7 +254,7 @@ function badges(uid,box){const ms=mods.filter(m=>m.author===uid),lk=ms.reduce((a
 if((profiles[uid]||{}).verified)t.push('✅ Verificado');if(isMod&&me&&me.uid===uid)t.push('🛡️ Moderador');if(ms.length)t.push('🌱 Creador');if(ms.length>=5)t.push('⚒️ Constructor');if(lk>=10)t.push('🔥 Popular');if(lk>=50)t.push('💎 Leyenda');const dT=ms.reduce((a,m)=>a+(m.downloads||0),0),rr=ms.map(ratingOf).filter(r=>r.n),rn=rr.reduce((a,r)=>a+r.n,0),ra=rn?rr.reduce((a,r)=>a+r.avg*r.n,0)/rn:0;if(dT>=100)t.push('📥 100 descargas');if(dT>=1000)t.push('🚀 1000 descargas');if(ms.length>=5)t.push('🏗️ Constructor');if(rn>=3&&ra>=4.5)t.push('🌟 Bien valorado');if(f>=10)t.push('⭐ Influyente');if((profiles[uid]||{}).donations?.length)t.push('💚 Acepta donaciones');
 box.textContent='';t.forEach(x=>box.append(el('span','badge',x)));return {n:ms.length,lk,f}}
 function toast(t){const d=el('div','toast',t);document.body.append(d);setTimeout(()=>d.remove(),2200)}
-function author(uid){cur=null;const p=profiles[uid]||{},ms=mods.filter(m=>m.author===uid);$('#xAv').src=p.avatar||'';$('#xN').textContent=(p.name||'Alguien')+(p.verified?' ✅':'');$('#xB').textContent=p.bio||'';
+function author(uid){cur=null;let p=profiles[uid]||{},ms=mods.filter(m=>m.author===uid);$('#xAv').src=p.avatar||'';$('#xN').textContent=(p.name||'Alguien')+(p.verified?' ✅':'');$('#xB').textContent=p.bio||'';
 $('#xBan').style.background=p.color||COLS[0];const st=badges(uid,$('#xBd'));const XF=$('#xF'),flw=me&&((profiles[me.uid]||{}).following||[]).includes(uid);XF.hidden=me&&me.uid===uid;XF.textContent=flw?'Siguiendo ✓':'Seguir';XF.className=flw?'ghost':'btn';XF.style.width='auto';XF.style.padding='8px 28px';XF.onclick=async()=>{if(!me)return login();await db.collection('users').doc(me.uid).set({following:flw?FV.arrayRemove(uid):FV.arrayUnion(uid)},{merge:true});toast(flw?'Dejaste de seguir':'Ahora sigues a '+(p.name||'este creador'));setTimeout(()=>author(uid),400)};const XD=$('#xD');XD.textContent='';const bx=donBox(p);if(bx)XD.append(bx);$('#xS').textContent=st.n+' mods, '+st.lk+' me gusta, '+st.f+' seguidores';const G=$('#xMods');G.textContent='';ms.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c.onclick=()=>open(m.id);G.append(c)});show('X','Perfil')}
 let profiles={},reg=false,newAv=null,isMod=false,isPrem=false;
 const CONTACTO='';
@@ -281,7 +296,7 @@ $('#uAv').onclick=()=>$('#uImg').click();
 $('#uImg').onchange=async()=>{const f=$('#uImg').files[0];if(f){newAv=await shrink(f,200);$('#uAv').src=newAv}};
 $('#uSave').onclick=async()=>{const n=$('#uN').value.trim();if(!n){$('#uMsg').textContent='Escribe un nombre.';return}
 const so=$('#uS').value.trim();if(so&&!isUrl(so)){$('#uMsg').textContent='La red social debe ser un enlace que empiece por https://';return}
-const d={color:selCol,name:n,bio:$('#uB').value.trim(),social:so,donations:[...document.querySelectorAll('.don')].map(r=>({m:r.querySelector('.dM').value,v:r.querySelector('.dV').value.trim()})).filter(x=>x.m&&x.v)};if(newAv)d.avatar=newAv;
+let d={color:selCol,name:n,bio:$('#uB').value.trim(),social:so,donations:[...document.querySelectorAll('.don')].map(r=>({m:r.querySelector('.dM').value,v:r.querySelector('.dV').value.trim()})).filter(x=>x.m&&x.v)};if(newAv)d.avatar=newAv;
 try{await db.collection('users').doc(me.uid).set(d,{merge:true});await me.updateProfile({displayName:n});$('#uMsg').textContent='Perfil guardado.'}catch(e){$('#uMsg').textContent='No se pudo guardar: '+e.message}};
 $('#out').onclick=()=>{auth.signOut();show('H')};
 db.collection('users').onSnapshot(s=>{profiles={};s.docs.forEach(d=>profiles[d.id]=d.data());hdr();render()},()=>{});
@@ -292,12 +307,12 @@ auth.onAuthStateChanged(async u=>{me=u;isMod=false;isPrem=false;isBan=false;if(p
 if(u){try{const a=await db.collection('admins').doc(u.uid).get();if(a.exists){isMod=true;modUI();render()}}catch(e){}
 try{const bn=await db.collection('banned').doc(u.uid).get();if(bn.exists)isBan=true}catch(e){}
 try{const r=db.collection('users').doc(u.uid),d=await r.get();if(!d.exists)await r.set({name:u.displayName||(u.email||'Jugador').split('@')[0],bio:'',avatar:u.photoURL||''})}catch(e){}}});
-db.collection('mods').orderBy('created','desc').onSnapshot(s=>{mods=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render();if(!booted){booted=true;const h=location.hash.slice(1);if(h&&mods.some(m=>m.id===h))open(h)}},e=>{loaded=true;$('#all').textContent='Error al cargar: '+e.message});
+db.collection('mods').orderBy('created','desc').onSnapshot(s=>{mods=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render();if(!booted){booted=true;let h=location.hash.slice(1);if(h&&mods.some(m=>m.id===h))open(h)}},e=>{loaded=true;$('#all').textContent='Error al cargar: '+e.message});
 $('#q').oninput=()=>{lim=12;render()};$('#lf').onchange=render;$('#vf').onchange=render;$('#cf').onchange=render;$('#mpQ').oninput=drawUsers;
 const cntDl=()=>{if(cur)addDl(cur);if(cur)db.collection('mods').doc(cur).update({downloads:FV.increment(1)}).catch(()=>{})};
 $('#dDl').onclick=e=>{if(LS('imDlWarn')){cntDl();return}e.preventDefault();const u=$('#dDl').href;modal('Antes de descargar ⚠️','Los mods los suben usuarios. Descarga solo de creadores en los que confíes, no abras archivos .exe o .bat y, si dudas, repórtalo con 🚩.','Entendido, descargar',()=>{LS('imDlWarn',1);cntDl();window.open(u,'_blank')})};
 $('#cmF').onsubmit=async e=>{e.preventDefault();if(!me)return login();const t=$('#ct').value.trim();if(!t||!cur)return;if(isBan)return toast('Tu cuenta está suspendida');if(!isMod&&/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|gg|xyz|ly|to|tv|link|club|shop)\b)/i.test(t))return toast('No se permiten enlaces en comentarios');if(Date.now()-lastC<10000)return toast('Espera unos segundos antes de comentar');lastC=Date.now();try{await db.collection('comments').add({mod:cur,author:me.uid,name:me.displayName||'Jugador',text:t,created:Date.now()});$('#ct').value=''}catch(x){toast('No se pudo enviar')}};
-const likeBtn=m=>{const l=m.likes||[],on=me&&l.includes(me.uid),b=el('button','lk'+(on?' on':''),'♥ '+l.length);
+let likeBtn=m=>{const l=m.likes||[],on=me&&l.includes(me.uid),b=el('button','lk'+(on?' on':''),'♥ '+l.length);
 b.onclick=e=>{e.stopPropagation();if(!me)return login();db.collection('mods').doc(m.id).update({likes:on?FV.arrayRemove(me.uid):FV.arrayUnion(me.uid)})};return b};
 const img=m=>{const i=el('img');i.src=m.imageUrl||'';i.alt='';i.loading='lazy';i.decoding='async';return i};
 function mini(m){const c=el('div','mini');c.append(img(m),el('p',null,m.name));c.onclick=()=>open(m.id);return c}
@@ -305,7 +320,7 @@ function render(){const q=$('#q').value.toLowerCase();
 const r=mods.filter(m=>(ed==='all'||m.edition===ed||(ed==='fol'&&me&&((profiles[me.uid]||{}).following||[]).includes(m.author)))&&(!$('#lf').value||m.loader===$('#lf').value)&&(!$('#vf').value||m.version===$('#vf').value)&&(!$('#cf').value||m.cat===$('#cf').value)&&((m.kind||'mod')===kd)&&(!r4||ratingOf(m).avg>=4)&&dateOk(m)&&xfOk(m)&&susOk(m)&&!hid().includes(m.id)&&(m.name+' '+m.desc+' '+nm(m)+' '+(m.cat||'')+' '+m.loader+' '+(m.tags||[]).join(' ')).toLowerCase().includes(q));const so=$('#sort').value;if(so==='top')r.sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length);if(so==='dl')r.sort((a,b)=>(b.downloads||0)-(a.downloads||0));if(so==='views')r.sort((a,b)=>(b.views||0)-(a.views||0));if(so==='star')r.sort((a,b)=>ratingOf(b).avg-ratingOf(a).avg);if(so==='az')r.sort((a,b)=>a.name.localeCompare(b.name,'es'));if(so==='old')r.sort((a,b)=>a.created-b.created);if(so==='upd')r.sort((a,b)=>(b.updated||b.created)-(a.updated||a.created));if(so==='cm')r.sort((a,b)=>(b._cm||0)-(a._cm||0));if(so==='rnd')r.sort((a,b)=>hs(a.id)-hs(b.id));r.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
 heroStats();topCreators();hot();rec();savedRow();extras();homeRows();$('#cnt').textContent='('+r.length+')';
 const T=$('#trend');T.textContent='';[...r].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length).slice(0,8).forEach(m=>T.append(mini(m)));
-const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?'Ningún mod coincide.':'Aún no hay mods. Toca Publicar para subir el primero.'));if(mods.length&&!r.length){const cb=el('button','ghost','🧹 Limpiar filtros');cb.onclick=()=>$('#clr').click();A.append(cb)}
+const A=$('#all');A.textContent='';if(!r.length)A.append(el('p','empty',mods.length?(kd==='app'?'Ninguna app coincide.':'Ningún mod coincide.'):'Aún no hay publicaciones. Toca Publicar para subir la primera.'));if(mods.length&&!r.length){const cb=el('button','ghost','🧹 Limpiar filtros');cb.onclick=()=>$('#clr').click();A.append(cb)}
 r.slice(0,lim).forEach(m=>{const c=el('div','cell');c.dataset.id=m.id;c.append(img(m));if(Date.now()-m.created<3*864e5)c.append(el('span','new','Nuevo'));c.append(likeBtn(m),el('b',null,(m.pinned?'📌 ':'')+m.name),el('small',null,m.desc),statEl(m));c.onclick=()=>open(m.id);A.append(c)});
 if(r.length>lim){const vm=el('button','ghost','Ver más ('+(r.length-lim)+')');vm.style.gridColumn='1/-1';vm.onclick=()=>{lim+=12;render()};A.append(vm);new IntersectionObserver((e,ob)=>{if(e[0].isIntersecting){ob.disconnect();lim+=12;render()}}).observe(vm)}
 const U=$('#uMods');if(U&&me){U.textContent='';const mine=mods.filter(m=>m.author===me.uid),lk=mine.reduce((a,m)=>a+(m.likes||[]).length,0);
@@ -314,8 +329,8 @@ mine.forEach(m=>{const c=el('div','cell');c.append(img(m),el('b',null,m.name));c
 if(cur)open(cur,true)}
 function count(e,to){const f=+e.dataset.v||0;if(f===to)return;e.dataset.v=to;const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/700);e.textContent=Math.round(f+(to-f)*k).toLocaleString('es');if(k<1)requestAnimationFrame(s)})(t0)}
 function heroStats(){document.title=mods.length?'Infinity Mods · '+mods.length+' mods':'Infinity Mods';fillV();const H=$('#hs');if(!H.children.length)['Publicaciones','Descargas','Creadores','Me gusta'].forEach(l=>{const d=el('div');d.append(el('b',null,'0'),el('span',null,l));H.append(d)});
-[mods.length,mods.reduce((a,m)=>a+(m.downloads||0),0),new Set(mods.map(m=>m.author)).size,mods.reduce((a,m)=>a+(m.likes||[]).length,0)].forEach((n,i)=>count(H.children[i].firstChild,n));
-const dm=mods.length?[...mods].sort((a,b)=>a.created-b.created)[Math.floor(Date.now()/864e5)%mods.length]:null,B=$('#dayB');B.hidden=!dm;if(dm){B.textContent='⭐ Mod del día: '+dm.name;B.onclick=()=>open(dm.id)}}
+(L=>[L.length,L.reduce((a,m)=>a+(m.downloads||0),0),new Set(L.map(m=>m.author)).size,L.reduce((a,m)=>a+(m.likes||[]).length,0)])(mods.filter(m=>!m.suspended)).forEach((n,i)=>count(H.children[i].firstChild,n));
+const dp=mods.filter(m=>!m.suspended&&(m.kind||'mod')===kd&&!hid().includes(m.id)).sort((a,b)=>a.created-b.created),dm=dp.length?dp[Math.floor(Date.now()/864e5)%dp.length]:null,B=$('#dayB');B.hidden=!dm;if(dm){B.textContent=(kd==='app'?'⭐ App del día: ':'⭐ Mod del día: ')+dm.name;B.onclick=()=>open(dm.id)}}
 function topCreators(){const T=$('#top');T.textContent='';const g={};mods.filter(rowOk).forEach(m=>{const a=g[m.author]=g[m.author]||{id:m.author,s:0};a.s+=(m.likes||[]).length*2+(m.downloads||0)});
 Object.values(g).sort((a,b)=>b.s-a.s).slice(0,6).forEach((a,i)=>{const p=profiles[a.id]||{},c=el('div','mini'),im=p.avatar?Object.assign(el('img'),{src:p.avatar,alt:''}):el('div','ph',(p.name||'?')[0]);c.append(im,el('p',null,['🥇','🥈','🥉','4º','5º','6º'][i]+' '+(p.name||'Creador')));c.onclick=()=>author(a.id);T.append(c)})}
 function hot(){const l=[...mods].filter(m=>m.downloads&&rowOk(m)).sort((a,b)=>b.downloads-a.downloads).slice(0,8);$('#hotW').hidden=!l.length;const H=$('#hot');H.textContent='';l.forEach(m=>H.append(mini(m)))}
@@ -335,7 +350,7 @@ function theme(l){document.body.classList.toggle('lt',l);$('#th').textContent=l?
 function view(o){$('#all').classList.toggle('one',o);$('#vw').textContent=o?'☰ Lista':'▦ Cuadrícula';LS('imOne',o?1:0)}
 acc(+LS('imAcc')||0);theme(LS('imLt')==null?matchMedia('(prefers-color-scheme: light)').matches:LS('imLt')==='1');view(LS('imOne')==='1');
 $('#ac').onclick=()=>acc((+LS('imAcc')||0)+1);$('#th').onclick=()=>theme(!document.body.classList.contains('lt'));$('#vw').onclick=()=>view(!$('#all').classList.contains('one'));
-$('#rnd').onclick=()=>mods.length?open(mods[Math.random()*mods.length|0].id):toast('Aún no hay mods');
+$('#rnd').onclick=()=>{const p=mods.filter(m=>!m.suspended&&(m.kind||'mod')===kd&&!hid().includes(m.id));p.length?open(p[Math.random()*p.length|0].id):toast(kd==='app'?'Aún no hay apps':'Aún no hay mods')};
 $('#d').oninput=()=>{$('#dc').textContent=$('#d').value.length+'/800'};
 $('#img').onchange=()=>{const f=$('#img').files[0];$('#pv').hidden=!f;if(f)$('#pv').src=URL.createObjectURL(f)};
 addEventListener('offline',()=>toast('Sin conexión 📡'));addEventListener('online',()=>toast('Conectado de nuevo ✅'));
@@ -345,7 +360,7 @@ setTimeout(welcome,3500);
 let lastC=0,kd='mod';
 const PLAT=['Android (APK)','Windows','macOS','Linux','iOS','Web'],ACATS=['Juegos','Herramientas','Social','Educación','Productividad','Entretenimiento','Otros'],LOAD=['Fabric','Forge','NeoForge','Add-on (Bedrock)'];
 function fillSel(S,l,first){const v=S.value;S.textContent='';if(first!=null)S.append(new Option(first,''));l.forEach(x=>S.append(new Option(x,x)));S.value=l.includes(v)?v:(first!=null?'':l[0])}
-function setKind(k){kd=k;LS('imKd',k);const a=k==='app';document.querySelectorAll('#kt button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+function setKind(k){kd=k;LS('imKd',k);let a=k==='app';document.querySelectorAll('#kt button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
 fillSel($('#lf'),a?PLAT:LOAD,a?'Todas las plataformas':'Todos los loaders');fillSel($('#cf'),a?ACATS:CATS,'Todas las categorías');$('#vf').dataset.k='';$('#vf').value='';
 document.querySelectorAll('[data-e="java"],[data-e="bedrock"]').forEach(b=>b.style.display=a?'none':'');if(a)document.querySelector('[data-e="all"]').click();
 $('#q').placeholder=a?'Busca una app aquí':'Busca un mod aquí';$('#hAll').textContent=a?'Apps disponibles':'Mods disponibles';$('#hTr').textContent=a?'Apps en tendencia':'Mods en tendencia';lim=12;render()}
@@ -478,7 +493,7 @@ const nm2=[...new Set(mods.filter(rowOk).flatMap(m=>[m.name,...(m.tags||[])]))].
 fillVl();
 const H=$('#hdB');H.hidden=!hid().length;H.textContent='🙈 Restaurar mods ocultos ('+hid().length+')'}
 function compare(a,b){const A=mods.find(x=>x.id===a),B=mods.find(x=>x.id===b);if(!A||!B)return toast('No se pudo comparar');
-const f=m=>m.kind==='app'?'App':(m.edition==='java'?'Java':'Bedrock'),r=x=>{const q=ratingOf(x);return q.n?q.avg.toFixed(1):'—'},L=(t,x,y)=>t+': '+x+'  |  '+y;
+let f=m=>m.kind==='app'?'App':(m.edition==='java'?'Java':'Bedrock'),r=x=>{const q=ratingOf(x);return q.n?q.avg.toFixed(1):'—'},L=(t,x,y)=>t+': '+x+'  |  '+y;
 modal('⚖️ Comparación','Primero: '+A.name+'\nSegundo: '+B.name+'\n\n'+[L('Tipo',f(A),f(B)),L('Loader',A.loader,B.loader),L('Versión',A.version,B.version),L('Descargas',A.downloads||0,B.downloads||0),L('Vistas',A.views||0,B.views||0),L('Me gusta',(A.likes||[]).length,(B.likes||[]).length),L('Calificación ⭐',r(A),r(B)),L('Categoría',A.cat||'—',B.cat||'—'),L('Creador',nm(A),nm(B))].join('\n'),'Cerrar')}
 function cmLabel(){$('#cmO').textContent=cmDesc?'⇅ Antiguos primero':'⇅ Recientes primero'}
 cmLabel();$('#cmO').onclick=()=>{cmDesc=!cmDesc;LS('imCmO',cmDesc?1:0);cmLabel();drawCm()};
@@ -594,7 +609,7 @@ $('#exS').onclick=()=>{if(!me)return;const ms=mods.filter(m=>m.author===me.uid),
 try{if(navigator.connection&&navigator.connection.saveData&&LS('imSd')==null)sd(true)}catch(e){}
 
 // 27. Esc cierra ventanas emergentes y la imagen ampliada
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.body.children].filter(x=>x.tagName==='DIV'&&x.style.zIndex==='8');if(o.length){o[o.length-1].remove();e.stopImmediatePropagation()}},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;let o=[...document.body.children].filter(x=>x.tagName==='DIV'&&x.style.zIndex==='8');if(o.length){o[o.length-1].remove();e.stopImmediatePropagation()}},true);
 
 // 28. Contador de caracteres en la biografía
 {const bc=el('p','meta','');$('#uB').after(bc);const bu=()=>{bc.textContent=$('#uB').value.length+'/200'};$('#uB').addEventListener('input',bu);setInterval(()=>{if(!$('#vU').hidden)bu()},700)}
@@ -927,7 +942,7 @@ function post32(){
   // Highlight search in descriptions if long
   const q=$('#q').value.trim().toLowerCase();
   if(q.length>=3)document.querySelectorAll('#all .cell small').forEach(sm=>{
-    const t=sm.textContent;const i=t.toLowerCase().indexOf(q);if(i>=0){sm.innerHTML='';const mk=el('mark',null,t.slice(i,i+q.length));sm.append(document.createTextNode(t.slice(0,i)),mk,document.createTextNode(t.slice(i+q.length)))}
+    const t=sm.textContent;let i=t.toLowerCase().indexOf(q);if(i>=0){sm.innerHTML='';const mk=el('mark',null,t.slice(i,i+q.length));sm.append(document.createTextNode(t.slice(0,i)),mk,document.createTextNode(t.slice(i+q.length)))}
   });
 }
 
@@ -1571,7 +1586,7 @@ $('#ed')?.addEventListener('change',()=>{
 
 // ===== 61-70. Compartir listas como texto =====
 function shareListText(name){
-  const L=lists();const ids=L[name]||[];
+  const L=lists();let ids=L[name]||[];
   const lines=['📚 '+name,'','...'].slice(0,1);
   const body=ids.map(i=>mods.find(m=>m.id===i)).filter(Boolean).map(m=>'• '+m.name+' ('+(m.loader||'')+' · '+(m.version||'')+')');
   const t='📚 '+name+'\n'+body.join('\n')+'\n\nInfinity Mods';
@@ -1600,7 +1615,7 @@ function reviewQueue(){
     const t=el('div');t.append(el('b',null,m.name),document.createTextNode(' · '+nm(m)+' · '+ago(m.created)));
     r.append(t);
     const v=el('button','ghost','Ver');v.onclick=()=>{S.close();open(m.id)};
-    const ok=el('button','ghost','✔');ok.onclick=()=>{const x=revSet();x.add(m.id);revSave(x);r.remove();toast('Revisado')};
+    let ok=el('button','ghost','✔');ok.onclick=()=>{const x=revSet();x.add(m.id);revSave(x);r.remove();toast('Revisado')};
     const sus=el('button','ghost','⏸️');sus.onclick=()=>mu(m,{suspended:true},'Suspendido');
     r.append(v,ok,sus);c.append(r);
   });
@@ -1960,7 +1975,7 @@ function openPacks(){
   row.append(inp,ad);c.append(row);
   Object.keys(P).forEach(n=>{
     const h=el('div','drow');h.append(el('div',null,'📦 '+n+' ('+P[n].length+')'));
-    const open=el('button','ghost','Ver');open.onclick=()=>{
+    let open=el('button','ghost','Ver');open.onclick=()=>{
       // filter to pack ids via temporary want-like
       const ids=new Set(P[n]);
       const S2=sheet('📦 '+n);const c2=S2.c;
@@ -2014,7 +2029,7 @@ function setPinnedSearch(v){LS('imPinQ',v||'')}
   if(!chips||$('#pinQB'))return;
   const b=el('button','ghost','📌 Búsqueda');b.id='pinQB';
   b.onclick=()=>{
-    const cur=$('#q').value.trim();
+    let cur=$('#q').value.trim();
     if(pinnedSearch()&&!cur){$('#q').value=pinnedSearch();lim=12;render();toast('Búsqueda anclada restaurada');return}
     if(!cur)return toast('Escribe algo para anclar');
     setPinnedSearch(cur);toast('Búsqueda anclada: '+cur);
@@ -2134,13 +2149,13 @@ function showNews37(){modal('✨ Novedades v3.7 (mods)','🛡️ Panel pro de mo
 
 try{
   const ft=document.querySelector('footer.ft');
-  if(ft)ft.innerHTML='Infinity Mods v4.3 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
+  if(ft)ft.innerHTML='Infinity Mods v4.6 · Hecho con 💚 por la comunidad<br>No afiliado con Mojang ni Microsoft. Los mods son de sus autores; reporta contenido con 🚩.<br><a href="#" id="sd">Ocultar imágenes</a> · <a href="#" id="fs">Letra A+</a> · <a href="#" id="hcB">Alto contraste</a> · <a href="#" id="rl">Reglas</a> · <a href="#" id="abt">Acerca de</a>';
   const bind=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=fn};
   bind('sd',e=>{e.preventDefault();sd(!document.body.classList.contains('nodata'))});
   bind('fs',e=>{e.preventDefault();fsz((+LS('imFs')||0)+1)});
   bind('hcB',e=>{e.preventDefault();hc(!document.body.classList.contains('hc'))});
   bind('rl',e=>{e.preventDefault();modal('Reglas de la comunidad 📜','1. Publica solo mods tuyos o con permiso.\n2. Nada de malware ni estafas.\n3. Respeta los comentarios.\n4. Reporta con 🚩.\n5. Moderación activa.')});
-  bind('abt',e=>{e.preventDefault();modal('Acerca de Infinity Mods ♾️','Versión 4.3\nComunidad · Java y Bedrock · No afiliado a Mojang/Microsoft.')});
+  bind('abt',e=>{e.preventDefault();modal('Acerca de Infinity Mods ♾️','Versión 4.6\nComunidad · Java y Bedrock · No afiliado a Mojang/Microsoft.')});
 }catch(e){}
 
 // ===== Motivos de moderación (plantillas) =====
@@ -2554,7 +2569,7 @@ const CMDS={
 };
 function openCmds(){
   const S=sheet('⌨️ Generador de comandos'),c=S.c;
-  const ed=el('select');[['j','Java'],['b','Bedrock']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;ed.append(o)});
+  let ed=el('select');[['j','Java'],['b','Bedrock']].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;ed.append(o)});
   const sel=el('select');Object.entries(CMDS).forEach(([k,d])=>{const o=el('option',null,d.n);o.value=k;sel.append(o)});
   sel.style.marginTop=ed.style.marginTop='6px';
   const box=el('div'),out=el('p',null,'');out.style.cssText='font-family:monospace;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;overflow-wrap:anywhere;color:var(--gr2);margin:10px 0 6px';
@@ -2746,7 +2761,7 @@ let _bnBusy=false;
 function bannerFit(f,w=900,h=300){return new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,w,h);ok(c.toDataURL('image/jpeg',.8))};im.onerror=()=>ko(new Error('La imagen no es válida'));im.src=URL.createObjectURL(f)})}
 function paintBanner(elm,p){if(!elm)return;elm.style.background=(p&&p.color)||COLS[0];if(p&&p.banner){elm.style.backgroundImage='url('+p.banner+')';elm.style.backgroundSize='cover';elm.style.backgroundPosition='center'}}
 (function(){
-  const cols=$('#cols');if(!cols||$('#bnF'))return;
+  let cols=$('#cols');if(!cols||$('#bnF'))return;
   const lb=el('label',null,'Banner del perfil (imagen, se recorta 3:1)');
   const f=el('input');f.type='file';f.accept='image/*';f.hidden=true;f.id='bnF';
   const up=el('button','ghost','🖼️ Subir banner'),rm=el('button','ghost','🗑️ Quitar');
@@ -2934,7 +2949,7 @@ async function shareApp(){const u=location.origin+location.pathname;try{if(navig
   setTimeout(()=>{
     try{
       const has=['imLists','imSave','imInst','imWp','imWorlds','imTodo','imNotes'].some(k=>{const v=LS(k);return v&&v!=='[]'&&v!=='{}'});
-      const last=+LS('imLastBk')||0,today=new Date().toISOString().slice(0,10);
+      let last=+LS('imLastBk')||0,today=new Date().toISOString().slice(0,10);
       if(has&&Date.now()-last>12096e5&&LS('imBkNag')!==today){LS('imBkNag',today);toast('💾 Guarda una copia de seguridad desde el menú')}
     }catch(e){}
   },9000);
@@ -2977,10 +2992,84 @@ TIPS.push('Guarda tus bases con 📍 y copia el /tp con un toque.','Cuenta los d
     if(Date.now()-last>8000){last=Date.now();toast('Algo salió mal. Revisa tu conexión e inténtalo de nuevo')}});
 
   // Aviso de novedades: una sola vez por versión (solo si ya usabas la app)
-  try{const prev=LS('imVer');if(prev!=='4.3'){LS('imVer','4.3');
-    if(prev)setTimeout(()=>modal('✨ Novedades v4.3','Búsqueda más fluida\nMostrar/ocultar contraseña\nNo se publica dos veces por doble toque\nValidación de imagen de portada\nCaché offline: abre más rápido\nAvisos de errores y de conexión','Cerrar'),3500)}}catch(e){}
+  try{const prev=LS('imVer');if(prev!=='4.6'){LS('imVer','4.6');
+    if(prev)setTimeout(()=>modal('✨ Novedades v4.6','Corregido: Mod del día ya no muestra apps\nCorregido: Al azar respeta Mods o Apps\nSuspendidos fuera del Mod del día, Al azar y estadísticas\nMensajes de lista vacía distintos para apps\nArreglados errores que detenían la app','Cerrar'),3500)}}catch(e){}
   // Al recuperar la conexión, avisar
   addEventListener('online',()=>toast('✅ Conexión recuperada'));
+})();
+
+/* ===== v4.4: 14 mejoras ===== */
+(function(){
+  const g=id=>document.getElementById(id);
+  // 1. Barra de progreso de scroll
+  const bar=document.createElement('div');bar.id='spb';document.body.append(bar);
+  addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%'},{passive:true});
+  // 2. Título de pestaña con el nombre del mod
+  const setT=()=>{const d=g('vD'),n=g('dName');document.title=(d&&!d.hidden&&n&&n.textContent)?n.textContent+' · Infinity Mods':'Infinity Mods'};
+  try{const mo=new MutationObserver(setT);mo.observe(g('vD'),{attributes:true,attributeFilter:['hidden']});mo.observe(g('dName'),{childList:true,characterData:true,subtree:true})}catch(e){}
+  // 3. Color del navegador según el tema
+  const tc=document.querySelector('meta[name=theme-color]'),syncTc=()=>{if(tc)tc.content=document.body.classList.contains('lt')?'#f2f7f2':'#0b120c'};
+  syncTc();try{new MutationObserver(syncTc).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}
+  // 4. Contador de caracteres + 5. Ctrl+Enter en comentarios
+  const ct=g('ct');
+  if(ct){const mx=+ct.getAttribute('maxlength')||500,c=document.createElement('p');c.id='ctc';c.className='meta';c.textContent='0/'+mx;ct.insertAdjacentElement('afterend',c);
+    ct.addEventListener('input',()=>{c.textContent=ct.value.length+'/'+mx});
+    ct.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const f=g('cmF');f&&(f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true})))}});
+    const f=g('cmF');f&&f.addEventListener('submit',()=>setTimeout(()=>{c.textContent=ct.value.length+'/'+mx},400))}
+  // 6. Aviso del sitio del enlace de descarga
+  const u=g('u');
+  if(u){const h=document.createElement('p');h.className='meta';h.hidden=true;u.insertAdjacentElement('afterend',h);
+    const ok=/(^|\.)(mediafire\.com|drive\.google\.com|mega\.nz|mega\.io|github\.com|modrinth\.com|curseforge\.com|dropbox\.com)$/;
+    u.addEventListener('input',()=>{let x;try{x=new URL(u.value.trim()).hostname.replace(/^www\./,'')}catch(e){}
+      if(!x){h.hidden=true;return}h.hidden=false;h.textContent=ok.test(x)?'✅ Sitio reconocido: '+x:'⚠️ '+x+' no es un sitio habitual. Comprueba que el enlace abra y descargue bien.'})}
+  // 7-8. Teclado y mayúsculas en el formulario de publicar
+  const v=g('v');if(v){v.inputMode='decimal';v.autocomplete='off'}
+  const n=g('n');if(n){n.autocapitalize='words';n.enterKeyHint='next'}
+  ['an','uN'].forEach(i=>{const e=g(i);if(e)e.autocapitalize='words'});
+  // 12. Atajo ? con ayuda
+  addEventListener('keydown',e=>{if(e.key!=='?'||e.target.matches('input,textarea,select'))return;e.preventDefault();
+    modal('⌨️ Atajos de teclado','/  Buscar\nEsc  Volver o cerrar\n← →  Mod anterior o siguiente (en el detalle)\nCtrl+Enter  Enviar comentario\nAlt+T  Cambiar tema\nAlt+1 / 2 / 3  Inicio, Publicar, Perfil\n?  Esta ayuda','Cerrar')});
+  // 14. Aviso antes de salir con borrador sin publicar
+  addEventListener('beforeunload',e=>{const p=g('vP');if(p&&!p.hidden&&((g('n')||{}).value||(g('d')||{}).value)){e.preventDefault();e.returnValue=''}});
+})();
+
+/* ===== v4.5: 14 mejoras ===== */
+(function(){
+  const g=id=>document.getElementById(id);
+  // 1. Copiar el nombre del mod tocando el título del detalle
+  const dn=g('dName');if(dn){dn.title='Toca para copiar el nombre';dn.addEventListener('click',()=>{const t=dn.textContent.trim();if(t&&navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Nombre copiado')).catch(()=>{})})}
+  // 2. Esc limpia el buscador
+  const q=g('q');if(q)q.addEventListener('keydown',e=>{if(e.key==='Escape'&&q.value){e.preventDefault();e.stopPropagation();q.value='';q.dispatchEvent(new Event('input',{bubbles:true}))}},true);
+  // 3, 8, 14. Campos inválidos: salto al primero y vibración
+  let inv=false;
+  document.addEventListener('invalid',e=>{if(inv)return;inv=true;setTimeout(()=>inv=false,600);
+    try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}
+    try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}},true);
+  // 5. Contadores en nombre, etiquetas y novedades
+  [['n',60],['tg',80],['lg',300]].forEach(([id,max])=>{const e=g(id);if(!e)return;const c=document.createElement('p');c.className='meta cnt45';e.insertAdjacentElement('afterend',c);
+    const up=()=>{c.textContent=e.value.length+'/'+(+e.getAttribute('maxlength')||max)};up();['input','focus','change'].forEach(ev=>e.addEventListener(ev,up))});
+  // 4. Nombre y peso de la portada elegida
+  const im=g('img');if(im){const p=document.createElement('p');p.className='meta info45';p.hidden=true;im.insertAdjacentElement('afterend',p);
+    im.addEventListener('change',()=>{const f=im.files[0];if(!f){p.hidden=true;return}p.hidden=false;p.textContent='🖼️ '+f.name+' · '+(f.size/1024).toFixed(0)+' KB'})}
+  // 6-7. Atajos Alt+T (tema) y Alt+1/2/3 (navegación)
+  addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key.toLowerCase()==='t'){const b=g('th');if(b){e.preventDefault();b.click()}}
+    else if('123'.includes(e.key)&&e.key.length===1){const go={1:'H',2:'P',3:'U'}[e.key],b=document.querySelector('.bn [data-go="'+go+'"]');if(b){e.preventDefault();b.click()}}});
+  // 9. Imagen rota: ilustración de reemplazo
+  const fb="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23143018'/%3E%3Ctext x='50' y='64' font-size='44' text-anchor='middle'%3E%E2%99%BE%EF%B8%8F%3C/text%3E%3C/svg%3E";
+  document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.fb45)return;i.dataset.fb45='1';i.src=fb},true);
+  // 12. Versión visible en la pantalla de carga
+  const sm=document.querySelector('#splash .meta');if(sm)sm.textContent+=' · v4.6';
+  // 13. Doble toque en el título sube al inicio
+  const tt=g('ttl');if(tt)tt.addEventListener('dblclick',()=>scrollTo({top:0,behavior:'smooth'}));
+  // 11. Aviso de versión nueva disponible (resuelve el problema de la caché)
+  const mine=()=>(document.querySelector('meta[name=app-version]')||{}).content||'';
+  const newer=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
+  let warned=false;
+  async function chk(){if(warned||!navigator.onLine)return;try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const t=await r.text(),m=t.match(/name="app-version" content="([\d.]+)"/);
+    if(m&&newer(m[1],mine())){warned=true;modal('🔄 Versión nueva '+m[1],'Hay una versión más nueva de Infinity Mods. Recarga para actualizar.','Recargar',()=>location.reload())}}catch(e){}}
+  setTimeout(chk,6000);setInterval(chk,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 })();
 
 xfPaint();
